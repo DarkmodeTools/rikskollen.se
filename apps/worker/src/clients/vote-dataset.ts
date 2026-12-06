@@ -1,7 +1,8 @@
 import { importSession } from '../lib/session';
 import { documentPrefix } from '@rikskollen/shared-types';
 import { createHash } from 'node:crypto';
-import { unzipSync } from 'fflate';
+import { fromBufferPromise } from 'yauzl';
+import { documentIdSchema } from './decision-status';
 import { z } from 'zod';
 import { workerEnv } from '@rikskollen/shared-types';
 
@@ -48,39 +49,43 @@ export async function downloadVoteArchive(
   return bytes;
 }
 
-export function readVoteArchive(bytes: Uint8Array) {
+export async function readVoteArchive(bytes: Uint8Array) {
   if (bytes.length > MAX_ARCHIVE_BYTES)
     throw new Error('Vote archive exceeds size limit');
-  let expandedBytes = 0,
-    declaredFiles = 0;
-  const files = unzipSync(bytes, {
-    filter: (entry) => {
-      if (
-        !entry.name.endsWith('.json') ||
-        entry.name.includes('/') ||
-        entry.name.includes('\\')
-      )
-        throw new Error(`Unexpected archive entry: ${entry.name}`);
-      expandedBytes += entry.originalSize;
-      declaredFiles++;
-      if (expandedBytes > MAX_EXPANDED_BYTES || declaredFiles > MAX_FILES)
-        throw new Error('Vote archive expanded size limit exceeded');
-      return true;
-    },
+  const archive = await fromBufferPromise(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), {
+    strictFileNames: true,
+    validateEntrySizes: true,
   });
-  const names = Object.keys(files).sort();
-  if (
-    names.length !== declaredFiles ||
-    names.length === 0 ||
-    names.reduce((size, name) => size + files[name].byteLength, 0) >
-      MAX_EXPANDED_BYTES
-  )
-    throw new Error('Incomplete, empty or oversized vote archive');
-  return {
-    files,
-    names,
-    archiveHash: createHash('sha256').update(bytes).digest('hex'),
-  };
+  const files: Record<string, Uint8Array> = Object.create(null);
+  let expandedBytes = 0;
+  try {
+    if (!archive.entryCount || archive.entryCount > MAX_FILES)
+      throw new Error('Empty or oversized vote archive');
+    for await (const entry of archive.eachEntry()) {
+      const name = entry.fileName;
+      if (!name.endsWith('.json') || name.includes('/') || name.includes('\\') ||
+          /[\u0000-\u001f\u007f-\u009f\ufffd]/u.test(name) || Object.hasOwn(files, name))
+        throw new Error(`Unexpected or duplicate archive entry: ${name}`);
+      expandedBytes += entry.uncompressedSize;
+      if (expandedBytes > MAX_EXPANDED_BYTES)
+        throw new Error('Vote archive expanded size limit exceeded');
+      const stream = await archive.openReadStreamPromise(entry);
+      const chunks: Buffer[] = [];
+      let size = 0;
+      for await (const chunk of stream) {
+        size += chunk.length;
+        if (size > entry.uncompressedSize) throw new Error('Entry exceeds declared size');
+        chunks.push(chunk);
+      }
+      if (size !== entry.uncompressedSize) throw new Error('Incomplete archive entry');
+      files[name] = Buffer.concat(chunks, size);
+    }
+    const names = Object.keys(files).sort();
+    if (names.length !== archive.entryCount) throw new Error('Incomplete vote archive');
+    return { files, names, archiveHash: createHash('sha256').update(bytes).digest('hex') };
+  } finally {
+    archive.close();
+  }
 }
 
 export function parseVoteFile(
@@ -99,7 +104,7 @@ export function parseVoteFile(
   // The three numbered ceremonial records in this dataset have no verifiable
   // document ID in the ZIP; do not manufacture one from the filename.
   const documentId = new RegExp(`^${documentPrefix(importSession())}[A-ZÅÄÖ]`, 'i').test(fileDocumentId)
-    ? fileDocumentId
+    ? documentIdSchema.parse(fileDocumentId)
     : null;
   const seen = new Set<string>();
   for (const row of rows) {
