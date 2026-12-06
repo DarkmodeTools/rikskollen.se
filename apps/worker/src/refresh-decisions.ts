@@ -1,3 +1,4 @@
+import { importSession } from './lib/session';
 import { createDatabaseClient } from '@rikskollen/db';
 import {
   documentIdSchema,
@@ -66,7 +67,7 @@ export async function refreshDecisions(
   now = new Date(),
 ) {
   return recordImportAttempt(
-    { dataset: 'decisions', job: 'refresh-decisions', session: '2025/26' },
+    { dataset: 'decisions', job: 'refresh-decisions', session: importSession() },
     async (progress) => {
       const { pgPool } = createDatabaseClient();
       let selected: string[];
@@ -78,10 +79,10 @@ export async function refreshDecisions(
         }>(`
         -- Source IDs preserve casing; attempt IDs are uppercase. Match identity,
         -- not presentation, so an unchanged check advances correction rotation.
-        WITH catalog AS (SELECT id FROM report_catalog_runs WHERE session = '2025/26' AND completed_at IS NOT NULL ORDER BY completed_at DESC, id DESC LIMIT 1),
-        latest AS (SELECT DISTINCT ON (document_id) document_id, completed_at FROM decision_import_runs WHERE completed_at IS NOT NULL ORDER BY document_id, completed_at DESC, id DESC)
+        WITH catalog AS (SELECT id FROM report_catalog_runs WHERE session = '${importSession()}' AND completed_at IS NOT NULL ORDER BY completed_at DESC, id DESC LIMIT 1),
+        latest AS (SELECT DISTINCT ON (document_id) document_id, completed_at FROM decision_import_runs r WHERE completed_at IS NOT NULL AND EXISTS (SELECT 1 FROM decision_documents d WHERE d.run_id=r.id AND d.session='${importSession()}') ORDER BY document_id, completed_at DESC, id DESC)
         SELECT c.document_id AS "documentId", c.source_date AS "sourceDate",
-          greatest(l.completed_at, (SELECT max(finished_at) FROM import_attempts a WHERE upper(a.document_id) = upper(c.document_id) AND a.session = '2025/26' AND a.job = 'decision' AND a.status = 'succeeded')) AS "checkedAt"
+          greatest(l.completed_at, (SELECT max(finished_at) FROM import_attempts a WHERE upper(a.document_id) = upper(c.document_id) AND a.session = '${importSession()}' AND a.job = 'decision' AND a.status = 'succeeded')) AS "checkedAt"
         FROM report_catalog_entries c JOIN catalog r ON c.run_id = r.id JOIN latest l ON c.document_id = l.document_id`);
         selected = selectRefreshReports(result.rows, now, limit);
       } finally {

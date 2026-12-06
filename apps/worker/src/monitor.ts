@@ -1,3 +1,4 @@
+import { parseSession, type Session } from '@rikskollen/shared-types';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -31,6 +32,7 @@ export interface MonitorState {
   pending?: PendingAlert;
 }
 export interface MonitorConfig {
+  session?: Session;
   baseUrl: string;
   webhookUrl?: string;
   stateFile: string;
@@ -61,12 +63,13 @@ export function monitorConfig(env = process.env): MonitorConfig {
     return value.replace(/\/$/, '');
   };
   return {
+    session: parseSession(env['MONITOR_SESSION'] ?? '2025/26'),
     baseUrl: url(env['MONITOR_BASE_URL'] ?? 'http://web:4000'),
     // The webhook URL is secret configuration; never include it in logs/state.
     webhookUrl: env['MONITOR_WEBHOOK_URL']
       ? url(env['MONITOR_WEBHOOK_URL'])
       : undefined,
-    stateFile: env['MONITOR_STATE_FILE'] ?? '/app/monitor-state/state.json',
+    stateFile: env['MONITOR_STATE_FILE'] ?? (env['MONITOR_SESSION'] === '2026/27' ? '/app/monitor-state/state-202627.json' : '/app/monitor-state/state.json'),
     tickSeconds: number('MONITOR_TICK_SECONDS', 300, 10, 3600),
     dailyHours: number('MONITOR_DAILY_HOURS', 26, 1, 168),
     batchHours: number('MONITOR_BATCH_HOURS', 3, 1, 168),
@@ -136,7 +139,7 @@ export function evaluateStatus(
     const a: PublicImportAttempt | undefined = data.latestAttempts.find(
       (a) =>
         a.job === job &&
-        (job === 'persons' ? a.session === null : a.session === '2025/26'),
+        (job === 'persons' ? a.session === null : a.session === (config.session ?? '2025/26')),
     );
     if (!a) {
       incidents.push({ key, reason: 'No recorded check for expected job' });
@@ -175,7 +178,7 @@ export function evaluateStatus(
     const c = data.coverage.find(
       (c) =>
         c.dataset === dataset &&
-        (dataset === 'members' ? c.session === null : c.session === '2025/26'),
+        (dataset === 'members' ? c.session === null : c.session === (config.session ?? '2025/26')),
     );
     if (!c || !c.complete)
       incidents.push({
@@ -217,7 +220,7 @@ export async function observe(
     });
     await health.body?.cancel();
     if (!health.ok) throw new Error('Health unavailable');
-    const response = await fetcher(`${config.baseUrl}/api/data-status`, {
+    const response = await fetcher(`${config.baseUrl}/api/data-status${config.session === '2026/27' ? '?session=2026%2F27' : ''}`, {
       signal: AbortSignal.timeout(10_000),
       redirect: 'error',
       headers: { 'Cache-Control': 'no-cache' },
@@ -370,6 +373,7 @@ async function main() {
     console.log(
       JSON.stringify({
         event: 'monitor-config',
+        session: config.session,
         tickSeconds: config.tickSeconds,
         dailyHours: config.dailyHours,
         batchHours: config.batchHours,

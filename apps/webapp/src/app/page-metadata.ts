@@ -41,6 +41,7 @@ export function bindPageMetadata(metadata: () => PageMetadata) {
     ) {
       canonicalUrl.searchParams.set('page', String(pageNumber));
     }
+    if (url.searchParams.get('session') === '2026/27') canonicalUrl.searchParams.set('session','2026/27');
     const canonical = canonicalUrl.href;
     title.setTitle(heading);
     meta.updateTag({ name: 'description', content: page.description });

@@ -1,3 +1,4 @@
+import { importSession } from './lib/session';
 import {
   recordImportAttempt,
   type AttemptProgress,
@@ -12,12 +13,11 @@ import { eq } from 'drizzle-orm';
 import {
   collectReportCatalog,
   downloadReportCatalogPage,
-  REPORT_SESSION,
 } from './clients/report-catalog';
 
 export async function syncReportCatalog(load = downloadReportCatalogPage) {
   return recordImportAttempt(
-    { dataset: 'catalog', job: 'report-catalog', session: '2025/26' },
+    { dataset: 'catalog', job: 'report-catalog', session: importSession() },
     (progress) => executeSyncReportCatalog(load, progress),
     (result) => ({
       importedCount: result.documentCount,
@@ -40,7 +40,7 @@ async function executeSyncReportCatalog(
       const [run] = await tx
         .insert(reportCatalogRuns)
         .values({
-          session: REPORT_SESSION,
+          session: importSession(),
           sourceUrl: snapshot.sourceUrl,
           sourceHash: snapshot.sourceHash,
           expectedCount: snapshot.expectedCount,

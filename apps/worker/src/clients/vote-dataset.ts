@@ -1,3 +1,5 @@
+import { importSession } from '../lib/session';
+import { documentPrefix } from '@rikskollen/shared-types';
 import { createHash } from 'node:crypto';
 import { unzipSync } from 'fflate';
 import { z } from 'zod';
@@ -30,7 +32,7 @@ const voteFile = z.object({
 
 export type ParsedVote = ReturnType<typeof parseVoteFile>;
 export function archiveUrl() {
-  return new URL(VOTE_ARCHIVE_URL, workerEnv().RIKSDAG_API_URL).toString();
+  return new URL(`/dataset/votering/votering-${importSession().replace('/', '')}.json.zip`, workerEnv().RIKSDAG_API_URL).toString();
 }
 
 export async function downloadVoteArchive(
@@ -96,13 +98,13 @@ export function parseVoteFile(
   const fileDocumentId = filename.slice(0, -suffix.length);
   // The three numbered ceremonial records in this dataset have no verifiable
   // document ID in the ZIP; do not manufacture one from the filename.
-  const documentId = /^HD01[A-ZÅÄÖ]/.test(fileDocumentId)
+  const documentId = new RegExp(`^${documentPrefix(importSession())}[A-ZÅÄÖ]`, 'i').test(fileDocumentId)
     ? fileDocumentId
     : null;
   const seen = new Set<string>();
   for (const row of rows) {
     if (
-      row.rm !== VOTE_SESSION ||
+      row.rm !== importSession() ||
       row.votering_id !== first.votering_id ||
       row.beteckning !== first.beteckning ||
       row.punkt !== first.punkt ||

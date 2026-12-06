@@ -1,3 +1,4 @@
+import { SessionPickerComponent, selectedSession } from './session-picker';
 import { StockholmDatePipe } from './stockholm-date';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
@@ -30,13 +31,13 @@ const datasets: Record<ImportDataset, { title: string; unit: string; explanation
     title: 'Beslutade betänkanden',
     unit: 'betänkanden',
     explanation:
-      'Den senast slutförda dokumentlistan för 2025/26. Betänkanden som inte är markerade som beslutade ingår inte.',
+      'Den senast slutförda dokumentlistan för valt riksmöte. Betänkanden som inte är markerade som beslutade ingår inte.',
   },
   decisions: {
     title: 'Beslutsunderlag',
     unit: 'betänkanden',
     explanation:
-      'Unika betänkanden i den senaste katalogen med slutförd statusimport för 2025/26. Bara senaste versionen räknas; övriga betänkandens beslutspunkter är okända.',
+      'Unika betänkanden i den senaste katalogen med slutförd statusimport för valt riksmöte. Bara senaste versionen räknas; övriga betänkandens beslutspunkter är okända.',
   },
 };
 const jobs: Record<ImportJob, string> = {
@@ -52,8 +53,9 @@ const jobs: Record<ImportJob, string> = {
 @Component({
   selector: 'app-data-status',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, StockholmDatePipe, DecimalPipe],
+  imports: [SessionPickerComponent, RouterLink, StockholmDatePipe, DecimalPipe],
   template: `
+    <app-session-picker />
     <section class="intro">
       <p class="eyebrow">Källor · Täckning · Uppdateringar</p>
       <h1>Datastatus</h1>
@@ -76,7 +78,7 @@ const jobs: Record<ImportJob, string> = {
             @let snapshot = coverage(data, key);
             <article class="panel status-card" [attr.aria-labelledby]="'coverage-' + key">
               <p class="eyebrow">
-                {{ snapshot?.session || (key === 'members' ? 'Tjänstgöringslista' : '2025/26') }}
+                {{ snapshot?.session || (key === 'members' ? 'Tjänstgöringslista' : session()) }}
               </p>
               <h3 [id]="'coverage-' + key">{{ info.title }}</h3>
               @if (snapshot) {
@@ -310,13 +312,13 @@ const jobs: Record<ImportJob, string> = {
         </ol>
         <nav class="pagination" aria-label="Importhistorikens sidor">
           @if (data.history.page > 1) {
-            <a routerLink="/datastatus" [queryParams]="{ page: data.history.page - 1 }"
+            <a routerLink="/datastatus" [queryParams]="{ session: session() === '2025/26' ? null : session(), page: data.history.page - 1 }"
               >← Föregående</a
             >
           }
           <span>Sida {{ data.history.page }} av {{ pages(data.history.total) }}</span>
           @if (data.history.page * 20 < data.history.total) {
-            <a routerLink="/datastatus" [queryParams]="{ page: data.history.page + 1 }">Nästa →</a>
+            <a routerLink="/datastatus" [queryParams]="{ session: session() === '2025/26' ? null : session(), page: data.history.page + 1 }">Nästa →</a>
           }
         </nav>
       </section>
@@ -364,6 +366,8 @@ const jobs: Record<ImportJob, string> = {
   `,
 })
 export class DataStatusComponent {
+  readonly session = selectedSession(inject(ActivatedRoute));
+  readonly sessionLinks = () => this.session() === '2025/26' ? {} : {session:this.session()};
   private readonly service = inject(MemberService);
   private readonly route = inject(ActivatedRoute);
   private readonly reload = signal(0);

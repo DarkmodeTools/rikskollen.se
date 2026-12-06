@@ -1,3 +1,4 @@
+import { importSession } from './lib/session';
 import { downloadVoteDetail } from './clients/vote-detail';
 import {
   recordImportAttempt,
@@ -17,7 +18,6 @@ import {
   downloadVoteArchive,
   parseVoteFile,
   readVoteArchive,
-  VOTE_SESSION,
 } from './clients/vote-dataset';
 
 export async function syncVotes(
@@ -26,7 +26,7 @@ export async function syncVotes(
   loadDetail = downloadVoteDetail,
 ) {
   return recordImportAttempt(
-    { dataset: 'votes', job: 'votes', session: '2025/26' },
+    { dataset: 'votes', job: 'votes', session: importSession() },
     (progress) => executeSyncVotes(loadArchive, progress, onlyChanged, loadDetail),
     (result) => ({
       importedCount: result.unchanged ? 0 : result.eventCount,
@@ -70,7 +70,7 @@ async function executeSyncVotes(
           (SELECT count(*)::int FROM vote_choices WHERE run_id = r.id) AS choices
         FROM vote_import_runs r WHERE session = $1 AND completed_at IS NOT NULL
         ORDER BY completed_at DESC, id DESC LIMIT 1`,
-        [VOTE_SESSION],
+        [importSession()],
       );
       const run = previous.rows[0];
       if (
@@ -104,7 +104,7 @@ async function executeSyncVotes(
         ) {
           return {
             runId: run.id,
-            session: VOTE_SESSION,
+            session: importSession(),
             eventCount: names.length,
             choiceCount: run.choice_count,
             archiveHash,
@@ -116,7 +116,7 @@ async function executeSyncVotes(
     const [run] = await db
       .insert(voteImportRuns)
       .values({
-        session: VOTE_SESSION,
+        session: importSession(),
         sourceUrl: url,
         sourceHash: archiveHash,
         expectedFiles: names.length,
@@ -148,7 +148,7 @@ async function executeSyncVotes(
       .where(eq(voteImportRuns.id, run.id));
     return {
       runId: run.id,
-      session: VOTE_SESSION,
+      session: importSession(),
       eventCount,
       choiceCount,
       archiveHash,

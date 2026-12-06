@@ -1,3 +1,4 @@
+import { importSession } from './lib/session';
 import {
   recordImportAttempt,
   type AttemptProgress,
@@ -15,7 +16,7 @@ export async function syncCatalogDecisions(
   continueOnFailure = false,
 ) {
   return recordImportAttempt(
-    { dataset: 'decisions', job: 'catalog-decisions', session: '2025/26' },
+    { dataset: 'decisions', job: 'catalog-decisions', session: importSession() },
     (progress) =>
       executeSyncCatalogDecisions(limit, load, progress, continueOnFailure),
     (result) => ({ importedCount: result.imported.length }),
@@ -36,7 +37,7 @@ async function executeSyncCatalogDecisions(
     const run = await pgPool.query<{
       id: string;
     }>(`SELECT id FROM report_catalog_runs
-      WHERE session = '2025/26' AND completed_at IS NOT NULL
+      WHERE session = '${importSession()}' AND completed_at IS NOT NULL
       ORDER BY completed_at DESC, id DESC LIMIT 1`);
     if (!run.rows[0])
       throw new Error('Import a completed 2025/26 report catalog first');
@@ -50,7 +51,7 @@ async function executeSyncCatalogDecisions(
       `SELECT DISTINCT document_id FROM decision_import_runs WHERE completed_at IS NOT NULL
        UNION SELECT document_id FROM (
          SELECT DISTINCT ON (document_id) document_id, availability, checked_at
-         FROM decision_source_checks WHERE session = '2025/26'
+         FROM decision_source_checks WHERE session = '${importSession()}'
          ORDER BY document_id, checked_at DESC, id DESC
        ) checks WHERE availability = 'unavailable' AND checked_at > now() - interval '24 hours'`,
     );

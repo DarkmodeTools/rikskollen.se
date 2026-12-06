@@ -165,11 +165,11 @@ test(
       assert.equal(status.history.items[1].documentTitle, 'Synthetic missing');
       assert.equal(status.history.items[2].documentTitle, null);
       assert.equal(status.history.items[3].documentTitle, null);
-      assert.equal(status.history.items[4].documentTitle, 'Source example'); // Other-session completed report fallback.
+      assert.ok(status.history.items.every(row => row.session === '2025/26' || row.session === null)); // Other-session history is excluded.
       assert.equal(status.history.items[0].trigger, 'manual');
       assert.equal(status.history.items[0].unchanged, false);
       assert.equal(status.history.items.length, 20);
-      assert.equal(status.history.total, empty.history.total + 21);
+      assert.equal(status.history.total, empty.history.total + 20);
       assert.equal(
         status.latestAttempts.find((r) => r.job === 'report-catalog')!.status,
         'running',
@@ -183,7 +183,7 @@ test(
         (await readDataStatus(pgPool, 2)).history.items.filter((r) =>
           attemptIds.includes(r.id),
         ).length,
-        1,
+        0,
       );
       assert.doesNotMatch(
         JSON.stringify(status),

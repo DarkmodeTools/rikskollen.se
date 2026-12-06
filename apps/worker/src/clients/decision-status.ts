@@ -1,3 +1,4 @@
+import { documentSession } from '@rikskollen/shared-types';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { decodeHTMLStrict } from 'entities';
@@ -40,7 +41,7 @@ const sourceSchema = z.object({
 
 export const documentIdSchema = z
   .string()
-  .regex(/^HD01[A-Za-zÅÄÖåäö]{1,4}\d{1,3}$/i);
+  .regex(/^H[DE]01[A-Za-zÅÄÖåäö]{1,4}\d{1,3}$/i);
 const uuidSchema = z.uuid();
 
 export class StructuredPointsUnavailable extends Error {
@@ -87,7 +88,7 @@ export function parseDecisionStatus(raw: string, requestedId: string) {
   const document = source.dokument;
   if (
     document.dok_id.toUpperCase() !== id.toUpperCase() ||
-    document.rm !== '2025/26'
+    document.rm !== documentSession(id)
   )
     throw new Error(`Unexpected document ${document.dok_id} / ${document.rm}`);
   if (!source.dokutskottsforslag)

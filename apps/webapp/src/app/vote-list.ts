@@ -1,3 +1,4 @@
+import { SessionPickerComponent, selectedSession } from './session-picker';
 import { bindPageMetadata } from './page-metadata';
 import { voteLabel } from './vote-label';
 import { DatePipe } from '@angular/common';
@@ -11,10 +12,11 @@ import { MemberService, type VoteStatus, type VoteList } from './member.service'
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-vote-list',
-  imports: [DatePipe, RouterLink],
+  imports: [SessionPickerComponent, DatePipe, RouterLink],
   template: `
+    <app-session-picker />
     <section class="intro">
-      <p class="eyebrow">Huvudvoteringar · 2025/26</p>
+      <p class="eyebrow">Huvudvoteringar · {{ session() }}</p>
       <h1>Registrerade voteringar</h1>
       <p>
         Varje rad är en huvudvotering. Ett betänkande kan ha flera förslagspunkter, och många beslut
@@ -48,7 +50,7 @@ import { MemberService, type VoteStatus, type VoteList } from './member.service'
       <ul class="members document-list">
         @for (vote of votes.items; track vote.voteId) {
           <li>
-            <a [routerLink]="['/votering', vote.voteId]"
+            <a [routerLink]="['/votering', vote.voteId]" [queryParams]="sessionLinks()"
               ><div class="list-main">
                 <strong>{{ voteLabel(vote) }}</strong>
                 @if (vote.context?.pointHeading && vote.context?.reportTitle) {
@@ -72,11 +74,11 @@ import { MemberService, type VoteStatus, type VoteList } from './member.service'
       </ul>
       <nav class="pagination" aria-label="Sidindelning">
         @if (votes.page > 1) {
-          <a routerLink="/voteringar" [queryParams]="{ page: votes.page - 1 }">← Föregående</a>
+          <a routerLink="/voteringar" [queryParams]="{ session: session() === '2025/26' ? null : session(), page: votes.page - 1 }">← Föregående</a>
         }
         <span>Sida {{ votes.page }} av {{ pages(votes.total, votes.limit) }}</span>
         @if (votes.page * votes.limit < votes.total) {
-          <a routerLink="/voteringar" [queryParams]="{ page: votes.page + 1 }">Nästa →</a>
+          <a routerLink="/voteringar" [queryParams]="{ session: session() === '2025/26' ? null : session(), page: votes.page + 1 }">Nästa →</a>
         }
       </nav>
     } @else if (pageState.status === 'loading') {
@@ -87,6 +89,8 @@ import { MemberService, type VoteStatus, type VoteList } from './member.service'
   `,
 })
 export class VoteListComponent {
+  readonly session = selectedSession(inject(ActivatedRoute));
+  readonly sessionLinks = () => this.session() === '2025/26' ? {} : {session:this.session()};
   constructor() {
     bindPageMetadata(() => ({
       title: 'Registrerade voteringar',
@@ -99,7 +103,7 @@ export class VoteListComponent {
   protected readonly voteLabel = voteLabel;
   private route = inject(ActivatedRoute);
   private service = inject(MemberService);
-  status = toSignal(requestState(this.service.voteStatus()), {
+  status = toSignal(this.route.queryParamMap.pipe(switchMap(() => requestState(this.service.voteStatus()))), {
     initialValue: { status: 'loading' } as RequestState<VoteStatus | null>,
   });
   result = toSignal(

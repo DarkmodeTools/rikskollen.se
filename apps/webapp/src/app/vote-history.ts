@@ -1,3 +1,4 @@
+import { SessionPickerComponent, selectedSession } from './session-picker';
 import { voteLabel } from './vote-label';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
@@ -10,10 +11,11 @@ import { MemberService } from './member.service';
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-vote-history',
-  imports: [DatePipe, RouterLink, VoteChoiceChartComponent],
+  imports: [SessionPickerComponent, DatePipe, RouterLink, VoteChoiceChartComponent],
   template: `
+    <app-session-picker />
     <section class="panel">
-      <h2>Registrerade röster · 2025/26</h2>
+      <h2>Registrerade röster · {{ session() }}</h2>
       <p>
         ”Frånvarande” är källans notering för en enskild votering, inte ett mått på närvaro i
         arbetet.
@@ -81,7 +83,7 @@ import { MemberService } from './member.service';
           @for (row of history.items; track row.event.voteId) {
             <li>
               <div class="history-topic">
-                <a [routerLink]="['/votering', row.event.voteId]">{{ voteLabel(row.event) }}</a>
+                <a [routerLink]="['/votering', row.event.voteId]" [queryParams]="sessionLinks()">{{ voteLabel(row.event) }}</a>
                 @if (row.event.context?.pointHeading && row.event.context?.reportTitle) {
                   <small>{{ row.event.context?.reportTitle }}</small>
                 }
@@ -119,6 +121,8 @@ import { MemberService } from './member.service';
   `,
 })
 export class VoteHistoryComponent {
+  readonly session = selectedSession(inject(ActivatedRoute));
+  readonly sessionLinks = () => this.session() === '2025/26' ? {} : {session:this.session()};
   protected readonly voteLabel = voteLabel;
   private route = inject(ActivatedRoute);
   private service = inject(MemberService);

@@ -59,7 +59,7 @@ import { MemberService, type ImportStatus, type MemberList } from './member.serv
       <ul class="members member-directory">
         @for (member of result.items; track member.personId) {
           <li>
-            <a [routerLink]="['/ledamot', member.personId]"
+            <a [routerLink]="['/ledamot', member.personId]" [queryParams]="sessionLinks()"
               ><strong>{{ member.givenName }} {{ member.lastName }}</strong
               ><span>{{ member.partyCode }} · {{ member.constituency }}</span
               ><small>{{ member.status }}</small
@@ -72,7 +72,7 @@ import { MemberService, type ImportStatus, type MemberList } from './member.serv
       </ul>
       <nav class="pagination" aria-label="Sidindelning">
         @if (result.page > 1) {
-          <a [routerLink]="['/ledamoter']" [queryParams]="{ q: params().q, page: result.page - 1 }"
+          <a [routerLink]="['/ledamoter']" queryParamsHandling="merge" [queryParams]="{ q: params().q, page: result.page - 1 }"
             >← Föregående</a
           >
         }
@@ -80,7 +80,7 @@ import { MemberService, type ImportStatus, type MemberList } from './member.serv
           >Sida {{ result.page }} av {{ Math.max(1, Math.ceil(result.total / result.limit)) }}</span
         >
         @if (result.page * result.limit < result.total) {
-          <a [routerLink]="['/ledamoter']" [queryParams]="{ q: params().q, page: result.page + 1 }"
+          <a [routerLink]="['/ledamoter']" queryParamsHandling="merge" [queryParams]="{ q: params().q, page: result.page + 1 }"
             >Nästa →</a
           >
         }
@@ -93,6 +93,7 @@ import { MemberService, type ImportStatus, type MemberList } from './member.serv
   `,
 })
 export class MemberListComponent {
+  readonly sessionLinks = () => this.service.sessionParams();
   constructor() {
     bindPageMetadata(() => ({
       title: 'Ledamöter',

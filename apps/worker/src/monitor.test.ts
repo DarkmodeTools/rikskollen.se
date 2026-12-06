@@ -302,3 +302,11 @@ test('recovery describes a cleared incident without attributing it to the failed
   assert.deepEqual(transitions([], []), []);
   assert.equal(previous[0].attemptId, 'old-failure');
 });
+
+test('current-session monitoring rejects historical success and uses a separate state file',()=>{
+ const current=monitorConfig({MONITOR_BASE_URL:'http://fixture.invalid',MONITOR_SESSION:'2026/27'});
+ assert.notEqual(current.stateFile,config.stateFile);
+ assert.ok(evaluateStatus(data(),[],current,now).some(i=>i.key==='job:votes'));
+ const d=data();d.latestAttempts=d.latestAttempts.map(a=>({...a,session:a.session===null?null:'2026/27'}));d.coverage=d.coverage.map(c=>({...c,session:c.session===null?null:'2026/27'}));
+ assert.deepEqual(evaluateStatus(d,[],current,now),[]);
+});

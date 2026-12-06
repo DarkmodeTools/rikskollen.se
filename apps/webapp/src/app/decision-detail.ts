@@ -12,7 +12,7 @@ import { MemberService, type DecisionTrail } from './member.service';
   selector: 'app-decision-detail',
   imports: [DatePipe, RouterLink],
   template: `
-    <a routerLink="/arenden" class="back">← Ärenden</a>
+    <a routerLink="/arenden" queryParamsHandling="merge" class="back">← Ärenden</a>
     @let pageState = trail();
     @if (pageState.status === 'ready') {
       @let data = pageState.data;
@@ -52,7 +52,7 @@ import { MemberService, type DecisionTrail } from './member.service';
           </p>
           @if (point.sourceVoteId) {
             @if (point.localVoteAvailable) {
-              <a [routerLink]="['/votering', point.sourceVoteId]">Visa registrerad votering →</a>
+              <a [routerLink]="['/votering', point.sourceVoteId]" [queryParams]="{session:data.document.session === '2026/27' ? '2026/27' : null}" queryParamsHandling="merge">Visa registrerad votering →</a>
             } @else {
               <a
                 [href]="'https://data.riksdagen.se/votering/' + point.sourceVoteId"

@@ -1,10 +1,12 @@
+import { importSession } from '../lib/session';
+import { documentSession } from '@rikskollen/shared-types';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { documentIdSchema } from './decision-status';
 
 export const REPORT_SESSION = '2025/26';
 export function reportCatalogUrl(page: number) {
-  return `https://data.riksdagen.se/dokumentlista/?a=s&doktyp=bet&rm=2025/26&beslutad=1&utformat=json&sort=datum&sortorder=asc&p=${page}`;
+  return `https://data.riksdagen.se/dokumentlista/?a=s&doktyp=bet&rm=${importSession()}&beslutad=1&utformat=json&sort=datum&sortorder=asc&p=${page}`;
 }
 
 const sourceEntry = z.object({
@@ -74,7 +76,7 @@ export function parseReportCatalogPage(raw: string, page: number, expected?: { p
     if (nextUrl.hostname !== 'data.riksdagen.se' || nextUrl.pathname !== '/dokumentlista/' ||
       nextUrl.searchParams.get('p') !== String(page + 1) ||
       nextUrl.searchParams.get('doktyp') !== 'bet' ||
-      nextUrl.searchParams.get('rm') !== REPORT_SESSION ||
+      nextUrl.searchParams.get('rm') !== importSession() ||
       nextUrl.searchParams.get('beslutad') !== '1' ||
       nextUrl.searchParams.get('sort') !== 'datum' ||
       nextUrl.searchParams.get('sortorder') !== 'asc')
@@ -86,9 +88,10 @@ export function parseReportCatalogPage(raw: string, page: number, expected?: { p
     count,
     sourceHash: createHash('sha256').update(raw).digest('hex'),
     entries: entries.map((item) => {
-      if (item.rm !== REPORT_SESSION || item.doktyp !== 'bet' || item.beslutad !== '1')
+      if (item.rm !== importSession() || item.doktyp !== 'bet' || item.beslutad !== '1')
         throw new Error(`Unexpected report ${item.dok_id} on page ${page}`);
       const id = documentIdSchema.parse(item.dok_id);
+      if (documentSession(id) !== importSession()) throw new Error('Report ID/session mismatch');
       return { documentId: id, designation: item.beteckning, title: item.titel, sourceDate: item.datum || null, page };
     }),
   };

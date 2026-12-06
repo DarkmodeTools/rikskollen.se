@@ -117,7 +117,7 @@ export const test = base.extend<{ app: FixtureApp }>({
         };
       } else if (path === '/api/votes')
         body = {
-          ...paged(app.scenario === 'empty' ? [] : [metadataEvent, ...events.slice(1)]),
+          ...paged(app.scenario === 'empty' ? [] : [metadataEvent, ...events.slice(1), ...(url.searchParams.get('session') === '2026/27' ? Array.from({length:6},(_,i)=>({...events[0],voteId:`synthetic-current-${i}`})) : [])]),
           session: '2025/26',
         };
       else if (path === `/api/votes/${events[0].voteId}`)
@@ -174,7 +174,10 @@ export const test = base.extend<{ app: FixtureApp }>({
       }
       if (path.startsWith('/api/') && app.delay) await app.delay;
       res.writeHead(status, { 'content-type': 'application/json' });
-      res.end(JSON.stringify(body));
+      // Synthetic second-session fixture: separate request selection, no live source traffic.
+      let payload=JSON.stringify(body);
+      if(url.searchParams.get('session') === '2026/27') payload=payload.split('2025/26').join('2026/27').split('202526').join('202627');
+      res.end(payload);
     });
     const apiUrl = await listen(api);
     // Let the OS allocate independent ports, including for parallel workers.
