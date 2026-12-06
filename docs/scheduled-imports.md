@@ -85,3 +85,17 @@ Local verification on 2026-10-08: workspace build and worker/E2E type checks pas
 | `/datastatus` on desktop/mobile and disable/restart | PARTIAL | Desktop labels and mobile unchanged history readable; recreation verified, explicit disable not recorded. Known report singular wording defect remains open. |
 
 The daemon was observed operating on October 8–9; acceptance remains partial with the boundaries above. Review measured lag and request/storage load over several days before choosing an accepted cadence or alert threshold.
+
+## Correction rotation repair — December 6, 2026
+
+Read-only production investigation found a casing mismatch: catalog/snapshot IDs can retain source casing (`HD01FiU11`), while per-report attempt IDs are uppercase (`HD01FIU11`). The correction query previously missed successful unchanged checks, repeatedly selecting the same old reports. Match these IDs case-insensitively and restrict successful check history to the configured 2025/26 session. Preserve original IDs, snapshots, timestamps and attempt history; no data rewrite or migration is required.
+
+The PostgreSQL regression uses mixed-case report fixtures and uppercase attempts. An unchanged first pass must advance its check time, the next pass selects the other old report, and the third fetches neither. Snapshot identities/counts/publication times must remain unchanged. This complements the existing scheduled failure/retry and lock tests; pure selection tests alone do not exercise the database lookup.
+
+Rollout remains pending review/merge and explicit deployment approval. During the approved rollout, preserve host Compose overrides, record the exact images and baseline coverage, and observe a bounded correction batch and subsequent selection. Do not infer publication freshness from check time. Do not force a mass replay or rewrite old attempts. Verify source gaps remain explicit, recent checks advance, and the next eligible report receives its turn. Keep the prior worker image for rollback; there is no schema rollback.
+
+Cadence remains a separate acceptance decision: ten historical reports per daily pass need approximately 47 passes for 469 reports when all slots are available. Seven days is the older-report eligibility threshold, not a weekly whole-catalog refresh guarantee. Measure backlog age and source request load before changing cadence.
+
+The operator requires **2026/27 support** for release. This repair deliberately retains the existing 2025/26 scope. The next vertical slice must make source selection, scheduling, correction history, API/UI coverage and monitoring session-aware, preserve historical 2025/26 access, and reconcile the new session against primary sources. Do not merely replace hard-coded session strings or silently relabel historical data. Cloudflare review is postponed; other release gates remain open.
+
+Validation for the repair: all eight scheduler tests passed against a disposable PostgreSQL 18 database with no skips; worker TypeScript checking and diff whitespace checks passed. The new mixed-case regression failed against the original query and passed with the repair. Full application/browser suites are left to CI; no UI behavior changes. Production acceptance remains pending the approved rollout.

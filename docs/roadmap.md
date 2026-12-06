@@ -203,3 +203,7 @@ Merged homepage/rename PRs #33/#34 await live acceptance. Complete [vote metadat
 ## Visitor analytics evaluation — November 18
 
 The [Plausible/Umami evaluation and proposed collection contract](visitor-analytics-evaluation.md) recommends a bounded Plausible CE prototype with page-category-only events, temporary identifier disclosure and a verified retention/public-access gate. This is a proposal, not an installed collector. Exact pinned CE behavior, data expiry and public-view isolation remain to be tested before rollout. The #33–#35 implementation is deployed at `f4bbd2a`; production acceptance is recorded separately from the earlier pre-rollout notes.
+
+## December 6 readiness follow-up
+
+The operator now requires **2026/27** before release, superseding the earlier v1.0 restriction to 2025/26 only. Preserve the existing historical session. First repair the confirmed case-sensitive correction-history lookup and verify rotation after an approved deployment; then implement 2026/27 as a bounded session-aware vertical slice with source reconciliation, scheduler/correction isolation and truthful UI coverage. Broader historical expansion remains deferred. See [correction repair and rollout acceptance](scheduled-imports.md#correction-rotation-repair--december-6-2026). Cloudflare investigation is postponed, not silently accepted. Recovery/alerts and the remaining public-release gates still require evidence.
