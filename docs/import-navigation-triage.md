@@ -64,3 +64,69 @@ Static code findings (not yet raw archive or database verification):
 - `sync-votes.ts`: detail enrichment selects only missing dates or null document IDs; malformed non-null IDs with dates bypass it. `vote-detail.ts` validates UUID/session/designation/point but does not currently extract dok_id. The unchanged shortcut compares filenames/content/detail hashes, not derived identifiers; a parser-only repair may require forced reimport or derived-field comparison.
 
 Next: capture official archives for both sessions and inspect raw filename bytes/flags, compare JSON designation and authoritative detail dok_id, reproduce with a byte-level fixture, establish canonical identifier policy and reject unexplained mismatches. Audit existing snapshots read-only, then publish corrected snapshots without rewriting historical provenance. Verify counts, links, titles, scheduler and correction rotation. No production changes or tests executed in this investigation pass.
+
+
+### Official archive evidence — 2026-12-06
+
+[Successful diagnostic run 47663457200](https://github.com/DarkmodeTools/rikskollen.se/actions/runs/47663457200/job/146126007589), commit 062c425. Parsed job log summary below (non-ASCII entries only). Legacy byte 0x94 decodes as ö in CP437 and CP850 and U+0094 in Latin-1. This matches the reported malformed URL. CP437 is the ZIP default for unflagged legacy filenames; observed bytes do not distinguish CP437 from CP850 where mappings agree. Production row audit and importer-level regression remain pending.
+
+```json
+[
+  {
+    "header": {
+      "archive": "/home/runner/work/_temp/votering-202526.zip",
+      "entries": 798,
+      "sha256": "ff9a625f43cb6eb9c8b125dcb3b3d6f715429e9fe550c279314d14f9fe390d37"
+    },
+    "count": 49,
+    "flags": [
+      "0x0"
+    ],
+    "bytes": [
+      "94"
+    ],
+    "allMatch": true,
+    "extra": 0,
+    "example": {
+      "raw_hex": "48443031469455312d342d33413834433135442d463443432d344142392d383632342d3944424132373834394334312e6a736f6e",
+      "flags": "0x0",
+      "utf8_flag": false,
+      "utf8": null,
+      "cp437": "HD01FöU1-4-3A84C15D-F4CC-4AB9-8624-9DBA27849C41.json",
+      "cp850": "HD01FöU1-4-3A84C15D-F4CC-4AB9-8624-9DBA27849C41.json",
+      "latin1": "HD01FU1-4-3A84C15D-F4CC-4AB9-8624-9DBA27849C41.json",
+      "local_flags": "0x0",
+      "local_name_matches": true,
+      "unicode_paths": []
+    }
+  },
+  {
+    "header": {
+      "archive": "/home/runner/work/_temp/votering-202627.zip",
+      "entries": 18,
+      "sha256": "d063680474f8b607396a24c2ed4fe741cf51b90086f8dda89ce9f2c8305e38e8"
+    },
+    "count": 2,
+    "flags": [
+      "0x0"
+    ],
+    "bytes": [
+      "94"
+    ],
+    "allMatch": true,
+    "extra": 0,
+    "example": {
+      "raw_hex": "4845303155469455312d322d42334239434532432d414132412d344335322d383437432d3336324442344337413643382e6a736f6e",
+      "flags": "0x0",
+      "utf8_flag": false,
+      "utf8": null,
+      "cp437": "HE01UFöU1-2-B3B9CE2C-AA2A-4C52-847C-362DB4C7A6C8.json",
+      "cp850": "HE01UFöU1-2-B3B9CE2C-AA2A-4C52-847C-362DB4C7A6C8.json",
+      "latin1": "HE01UFU1-2-B3B9CE2C-AA2A-4C52-847C-362DB4C7A6C8.json",
+      "local_flags": "0x0",
+      "local_name_matches": true,
+      "unicode_paths": []
+    }
+  }
+]
+```
