@@ -65,7 +65,7 @@ export async function readVoteArchive(bytes: Uint8Array) {
       const name = entry.fileName;
       if (!name.endsWith('.json') || name.includes('/') || name.includes('\\') ||
           /[\u0000-\u001f\u007f-\u009f\ufffd]/u.test(name) || Object.hasOwn(files, name))
-        throw new Error(`Unexpected or duplicate archive entry: ${name}`);
+        throw new Error(`Unexpected archive entry (invalid or duplicate): ${name}`);
       expandedBytes += entry.uncompressedSize;
       if (expandedBytes > MAX_EXPANDED_BYTES)
         throw new Error('Vote archive expanded size limit exceeded');
