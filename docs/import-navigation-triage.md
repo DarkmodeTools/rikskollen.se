@@ -135,3 +135,18 @@ Next: capture official archives for both sessions and inspect raw filename bytes
 ### Corrected parser acceptance — 2026-12-06
 
 Runs [47665756705](https://github.com/DarkmodeTools/rikskollen.se/actions/runs/47665756705) and [47665752749](https://github.com/DarkmodeTools/rikskollen.se/actions/runs/47665752749), commit bc83e0c, both passed with matching original archive hashes. 2025/26: 798 events, 278502 choices, 49 corrected non-ASCII identifiers. 2026/27: 18 events, 6282 choices, 2 corrected identifiers. Reported vote b3b9ce2c-aa2a-4c52-847c-362db4c7a6c8 parses as HE01UFöU1. Verify and Frontend E2E passed; staging was still running at observation. This is read-only parser acceptance, not production database or title-join acceptance. Before rollout, verify staging, back up database, coordinate scheduler, deploy approved revision, force fresh vote snapshots for both sessions, reconcile counts and metadata joins, verify original public URL/title and correction rotation. Preserve prior snapshots and record rollback procedure before production changes.
+
+
+### Production rollout checklist (operator approval required)
+
+1. Record deployed revision, latest completed vote snapshot IDs/counts per session, and take a verified database backup. Record scheduler configuration; prevent overlapping imports during rollout.
+2. Deploy the approved merged revision using the existing deployment procedure. In the deployed worker environment (with its existing database configuration), run the following commands sequentially from the workspace root, or their equivalent inside the worker container:
+
+```sh
+RIKSDAG_SESSION=2025/26 pnpm --filter @rikskollen/worker sync:votes
+RIKSDAG_SESSION=2026/27 pnpm --filter @rikskollen/worker sync:votes
+````
+
+The CLI defaults to forced import (onlyChanged=false); it creates new completed snapshots, not in-place rewrites. Do not delete previous snapshots. Compare counts to current official archives, not hard-coded December counts. Verify no control characters in active document IDs, all affected IDs match source, and catalog/decision joins and titles resolve in each session. Verify original vote URL, historical navigation, and correction rotation. Resume scheduler and verify subsequent runs.
+
+Rollback: stop overlapping imports, restore previous application revision and use the verified pre-rollout database backup if snapshot selection must be reverted. Database restoration may discard subsequent writes; coordinate downtime and assess intervening changes before restoring. Do not manually delete completed runs without a separately reviewed recovery plan. Exact host/container commands and backup availability require operator confirmation. Keep #42 open until live acceptance.
