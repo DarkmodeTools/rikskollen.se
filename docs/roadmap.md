@@ -216,3 +216,5 @@ The session-aware slice implements source selection, independent scheduling/chec
 ## P0 vote identifier integrity (#42)
 
 PR #41 is the confirmed production baseline. PR #43 replaces ZIP decoding and passes both official archive parser checks (816 votes, 284784 choices, 51 affected filenames). See [investigation and rollout gates](import-navigation-triage.md). P0 remains open until approved production deployment, fresh snapshots for both sessions and live metadata/link/correction verification.
+
+PR #43 is merged; production rollout and acceptance are next. See [current handoff](handoff.md). PR #41 remains the last confirmed deployed baseline.
