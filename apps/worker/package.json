@@ -32,9 +32,11 @@
     "@rikskollen/shared-types": "workspace:*",
     "drizzle-orm": "^0.44.7",
     "entities": "8.1.0",
-    "fflate": "^0.8.3"
+    "yauzl": "3.4.0"
   },
   "devDependencies": {
-    "tsup": "^8.5.0"
+    "tsup": "^8.5.0",
+    "fflate": "^0.8.3",
+    "@types/yauzl": "^2.10.3"
   }
 }

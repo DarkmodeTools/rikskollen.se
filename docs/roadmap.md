@@ -211,3 +211,8 @@ The operator now requires **2026/27** before release, superseding the earlier v1
 ## 2026/27 implementation boundary
 
 The session-aware slice implements source selection, independent scheduling/check history, scoped read APIs, explicit UI selection and per-session monitor configuration for 2025/26 and 2026/27. Historical links retain their default selection. Review/merge, bounded current-session production bootstrap, two-session scheduler/monitor activation and live acceptance are separate approved rollout steps. Source-only parser reconciliation is recorded in methodology; it does not certify deployment or close recovery/analytics/Cloudflare gates.
+
+
+## P0 vote identifier integrity (#42)
+
+PR #41 is the confirmed production baseline. PR #43 replaces ZIP decoding and passes both official archive parser checks (816 votes, 284784 choices, 51 affected filenames). See [investigation and rollout gates](import-navigation-triage.md). P0 remains open until approved production deployment, fresh snapshots for both sessions and live metadata/link/correction verification.

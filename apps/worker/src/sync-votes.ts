@@ -44,7 +44,7 @@ async function executeSyncVotes(
 ) {
   const url = archiveUrl();
   const bytes = await loadArchive(url);
-  const { files, names, archiveHash } = readVoteArchive(bytes);
+  const { files, names, archiveHash } = await readVoteArchive(bytes);
   await progress.expected(names.length);
   const { db, pgPool } = createDatabaseClient();
   let runId: string | undefined;
@@ -86,16 +86,18 @@ async function executeSyncVotes(
           source_hash: string;
           vote_id: string;
           detail_source_hash: string | null;
+          document_id: string | null;
         }>(
-          'SELECT source_file, source_hash, vote_id, detail_source_hash FROM vote_events WHERE run_id = $1',
+          'SELECT source_file, source_hash, vote_id, detail_source_hash, document_id FROM vote_events WHERE run_id = $1',
           [run.id],
         );
+        const derivedIds = new Map(names.map(name => { const { event } = parseVoteFile(name, files[name], url); return [event.voteId, event.documentId]; }));
         const hashes = new Map(
           events.rows.map((e) => [e.source_file, e.source_hash]),
         );
         // ZIP metadata can change every day without a single source row changing.
         if (
-          events.rows.every(event => (details.get(event.vote_id)?.detailSourceHash ?? null) === event.detail_source_hash) &&
+          events.rows.every(event => derivedIds.get(event.vote_id) === event.document_id && (details.get(event.vote_id)?.detailSourceHash ?? null) === event.detail_source_hash) &&
           names.every(
             (name) =>
               hashes.get(name) ===

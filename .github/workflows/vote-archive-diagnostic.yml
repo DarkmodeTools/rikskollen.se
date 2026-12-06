@@ -1,0 +1,62 @@
+name: Vote archive encoding diagnostic
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/inspect-vote-archive.py'
+      - 'apps/worker/src/validate-vote-archive.ts'
+      - 'apps/worker/src/clients/vote-dataset.ts'
+      - 'apps/worker/package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/vote-archive-diagnostic.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @rikskollen/shared-types build
+      - name: Download and inspect official archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          for session in 202526 202627; do
+            url="https://data.riksdagen.se/dataset/votering/votering-${session}.json.zip"
+            archive="$RUNNER_TEMP/votering-${session}.zip"
+            printf 'Source: %s\nRetrieved UTC: %s\n' "$url" "$(date -u +%FT%TZ)" | tee "evidence/${session}-source.txt"
+            curl --fail --location --retry 3 --max-time 120 --max-filesize 33554432 --output "$archive" "$url"
+            python scripts/inspect-vote-archive.py "$archive" | tee "evidence/${session}-encoding.jsonl"
+            RIKSDAG_SESSION="${session:0:4}/${session:4:2}" pnpm --filter @rikskollen/worker exec tsx src/validate-vote-archive.ts "$archive" | tee "evidence/${session}-parser.json"
+          done
+      - name: Publish evidence summary
+        if: always()
+        shell: bash
+        run: |
+          for file in evidence/*-encoding.jsonl; do
+            [ -f "$file" ] || continue
+            printf '### %s\n\n' "$(basename "$file")" >> "$GITHUB_STEP_SUMMARY"
+            printf 'Non-ASCII entries: %s\n\n' "$(($(wc -l < "$file") - 1))" >> "$GITHUB_STEP_SUMMARY"
+            printf '\x60\x60\x60json\n' >> "$GITHUB_STEP_SUMMARY"
+            head -n 20 "$file" >> "$GITHUB_STEP_SUMMARY"
+            printf '\x60\x60\x60\n' >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vote-archive-encoding-evidence
+          path: evidence/
+          retention-days: 30
