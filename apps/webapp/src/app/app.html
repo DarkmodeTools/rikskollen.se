@@ -1,9 +1,9 @@
 <header class="site-header">
-  <a routerLink="/" [queryParams]="sessionLinks()" class="brand">Riks<span>kollen</span><span class="brand-dot">.</span></a
+  <a [routerLink]="paths.to('/')" class="brand">Riks<span>kollen</span><span class="brand-dot">.</span></a
   ><span>En oberoende överblick över riksdagens öppna data</span>
   <nav aria-label="Huvudnavigation">
-    <a routerLink="/ledamoter" [queryParams]="sessionLinks()">Ledamöter</a><a routerLink="/voteringar" [queryParams]="sessionLinks()">Voteringar</a
-    ><a routerLink="/arenden" [queryParams]="sessionLinks()">Ärenden</a><a routerLink="/om" [queryParams]="sessionLinks()">Om Rikskollen</a>
+    <a [routerLink]="paths.to('/ledamoter')">Ledamöter</a><a [routerLink]="paths.to('/voteringar')">Voteringar</a
+    ><a [routerLink]="paths.to('/arenden')">Ärenden</a><a [routerLink]="paths.to('/om')">Om Rikskollen</a>
   </nav>
 </header>
 <main class="container"><router-outlet /></main>
@@ -11,9 +11,9 @@
   <div class="container">
     <p>Rikskollen är oberoende av Sveriges riksdag. Källa: Sveriges riksdag.</p>
     <nav aria-label="Om tjänsten">
-      <a routerLink="/om" [queryParams]="sessionLinks()">Om Rikskollen</a>
-      <a routerLink="/datastatus" [queryParams]="sessionLinks()">Datastatus</a>
-      <a routerLink="/om" [queryParams]="sessionLinks()" fragment="integritet">Integritet och besöksstatistik</a>
+      <a [routerLink]="paths.to('/om')">Om Rikskollen</a>
+      <a [routerLink]="paths.to('/datastatus')">Datastatus</a>
+      <a [routerLink]="paths.to('/om')" fragment="integritet">Integritet och besöksstatistik</a>
       <a href="https://github.com/DarkmodeTools/rikskollen.se">Källkod på GitHub ↗</a>
       <a href="https://www.riksdagen.se/sv/dokument-och-lagar/riksdagens-oppna-data/"
         >Riksdagens öppna data ↗</a

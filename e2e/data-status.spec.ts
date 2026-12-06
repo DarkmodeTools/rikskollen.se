@@ -5,7 +5,7 @@ test('datastatus is linked, rendered by SSR, and shows scoped coverage and attem
   app,
   request,
 }, testInfo) => {
-  const response = await request.get(`${app.url}/datastatus`);
+  const response = await request.get(`${app.url}/2025-26/datastatus`);
   const html = await response.text();
   expect(html).toContain('<title>Datastatus | Rikskollen</title>');
   expect(html).toContain('1 betänkande saknar beslutsunderlag');
@@ -18,7 +18,7 @@ test('datastatus is linked, rendered by SSR, and shows scoped coverage and attem
   expect(html).toContain(
     'property="og:title" content="Datastatus | Rikskollen"',
   );
-  await page.goto('/');
+  await page.goto('/2025-26');
   await page.getByRole('link', { name: 'Datastatus', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Datastatus', exact: true }),
@@ -81,7 +81,7 @@ test('history paging survives reload and empty imports remain explicit', async (
   page,
   app,
 }) => {
-  await page.goto('/datastatus');
+  await page.goto('/2025-26/datastatus');
   const history = page.getByRole('region', {
     name: 'Importhistorik',
     exact: true,
@@ -110,7 +110,7 @@ test('status outage recovers with retry and delayed refresh shows loading', asyn
   app,
 }) => {
   app.scenario = 'error';
-  await page.goto('/datastatus');
+  await page.goto('/2025-26/datastatus');
   await expect(page.getByRole('alert')).toHaveText(
     'Datastatus kunde inte hämtas.',
   );

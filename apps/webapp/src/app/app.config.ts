@@ -4,7 +4,7 @@ import sv from '@angular/common/locales/sv';
 registerLocaleData(sv);
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
+import { provideRouter, withInMemoryScrolling, withRouterConfig } from '@angular/router';
 
 import { routes } from './app.routes';
 import {
@@ -17,7 +17,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideAppInitializer(() => { inject(NavigationScroll).start(); }),
-    provideRouter(routes, withInMemoryScrolling()),
+    provideRouter(routes, withInMemoryScrolling(), withRouterConfig({paramsInheritanceStrategy:'always'})),
     provideHttpClient(withFetch()),
     provideClientHydration(withEventReplay(), withNoIncrementalHydration()),
   ],

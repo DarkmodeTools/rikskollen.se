@@ -1,3 +1,4 @@
+import {sessionNavigation} from './session-routing';
 import { SessionPickerComponent, selectedSession } from './session-picker';
 import { StockholmDatePipe } from './stockholm-date';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
@@ -312,13 +313,13 @@ const jobs: Record<ImportJob, string> = {
         </ol>
         <nav class="pagination" aria-label="Importhistorikens sidor">
           @if (data.history.page > 1) {
-            <a routerLink="/datastatus" [queryParams]="{ session: session() === '2025/26' ? null : session(), page: data.history.page - 1 }"
+            <a [routerLink]="paths.to('/datastatus')" [queryParams]="{ page: data.history.page - 1 }"
               >← Föregående</a
             >
           }
           <span>Sida {{ data.history.page }} av {{ pages(data.history.total) }}</span>
           @if (data.history.page * 20 < data.history.total) {
-            <a routerLink="/datastatus" [queryParams]="{ session: session() === '2025/26' ? null : session(), page: data.history.page + 1 }">Nästa →</a>
+            <a [routerLink]="paths.to('/datastatus')" [queryParams]="{ page: data.history.page + 1 }">Nästa →</a>
           }
         </nav>
       </section>
@@ -366,8 +367,8 @@ const jobs: Record<ImportJob, string> = {
   `,
 })
 export class DataStatusComponent {
+ readonly paths=sessionNavigation();
   readonly session = selectedSession(inject(ActivatedRoute));
-  readonly sessionLinks = () => this.session() === '2025/26' ? {} : {session:this.session()};
   private readonly service = inject(MemberService);
   private readonly route = inject(ActivatedRoute);
   private readonly reload = signal(0);
@@ -375,7 +376,7 @@ export class DataStatusComponent {
   readonly jobs = jobs;
   readonly keys: ImportDataset[] = ['members', 'votes', 'catalog', 'decisions'];
   readonly result = toSignal(
-    combineLatest([this.route.queryParamMap, toObservable(this.reload)]).pipe(
+    combineLatest([this.route.queryParamMap, toObservable(this.reload), this.route.paramMap]).pipe(
       map(([params]) => Math.max(1, Number(params.get('page')) || 1)),
       switchMap((page) => requestState(this.service.dataStatus(page))),
     ),

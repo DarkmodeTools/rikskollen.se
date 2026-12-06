@@ -4,7 +4,7 @@ import { member, events, trail } from './data';
 test('member search, paging and keyboard navigation preserve the query', async ({
   page,
 }) => {
-  await page.goto('/ledamoter');
+  await page.goto('/2025-26/ledamoter');
   const search = page.getByRole('textbox', {
     name: 'Sök namn, parti eller valkrets',
   });
@@ -23,7 +23,7 @@ test('member search, paging and keyboard navigation preserve the query', async (
     .getByRole('link')
     .filter({ has: page.getByText('Test Ledamot', { exact: true }) })
     .click();
-  await expect(page).toHaveURL(`/ledamot/${member.personId}`);
+  await expect(page).toHaveURL(`/2025-26/ledamot/${member.personId}`);
   await expect(
     page.getByRole('heading', { name: 'Test Ledamot', exact: true }),
   ).toBeVisible();
@@ -36,7 +36,7 @@ test('history counts retain their denominator through filter, paging and browser
   page,
   app,
 }) => {
-  await page.goto(`/ledamot/${member.personId}`);
+  await page.goto(`/2025-26/ledamot/${member.personId}`);
   const summary = page.getByRole('region', {
     name: 'Källans noteringar för personen',
   });
@@ -62,7 +62,7 @@ test('history counts retain their denominator through filter, paging and browser
   await expect(page).toHaveURL(/votesPage=2/);
   await expect(summary).toContainText('25 källposter');
   await expect(
-    page.locator('a[href="/votering/test-vote-21"]'),
+    page.locator('a[href="/2025-26/votering/test-vote-21"]'),
   ).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/votesPage=1/);
@@ -80,7 +80,7 @@ test('history counts retain their denominator through filter, paging and browser
 test('vote to report links match fixtures, acclamation and unavailable context retain sources', async ({
   page,
 }) => {
-  await page.goto('/voteringar');
+  await page.goto('/2025-26/voteringar');
   await page
     .getByRole('link')
     .filter({ has: page.getByText('Registrerad omröstning', { exact: true }) })
@@ -100,7 +100,7 @@ test('vote to report links match fixtures, acclamation and unavailable context r
   ).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'Visa registrerad votering' }),
-  ).toHaveAttribute('href', `/votering/${events[0].voteId}`);
+  ).toHaveAttribute('href', `/2025-26/votering/${events[0].voteId}`);
   const acclamation = page
     .getByRole('heading', { name: 'Acklamation', exact: true })
     .locator('..');
@@ -120,7 +120,7 @@ test('vote to report links match fixtures, acclamation and unavailable context r
 test('catalog summary exposes coverage, denominator, other and unknown methods', async ({
   page,
 }) => {
-  await page.goto('/arenden');
+  await page.goto('/2025-26/arenden');
   await expect(
     page.getByText(/Beslutsunderlag finns för 1 av 3 betänkanden markerade/),
   ).toBeVisible();
@@ -147,16 +147,16 @@ test('direct deep links include fixture data before JavaScript and hydrate for c
   app,
 }) => {
   for (const [path, text] of [
-    [`/ledamot/${member.personId}`, 'Test Ledamot'],
-    [`/votering/${events[0].voteId}`, 'Ledamotsröster (2)'],
-    ['/arende/TESTREPORT', trail.document.title],
-    ['/arenden', 'Av 5 beslutspunkter'],
+    [`/2025-26/ledamot/${member.personId}`, 'Test Ledamot'],
+    [`/2025-26/votering/${events[0].voteId}`, 'Ledamotsröster (2)'],
+    ['/2025-26/arende/TESTREPORT', trail.document.title],
+    ['/2025-26/arenden', 'Av 5 beslutspunkter'],
   ]) {
     const response = await request.get(`${app.url}${path}`);
     expect(response.ok()).toBe(true);
     expect(await response.text()).toContain(text);
   }
-  await page.goto('/arende/TESTREPORT');
+  await page.goto('/2025-26/arende/TESTREPORT');
   await expect
     .poll(() =>
       page.evaluate(
@@ -184,21 +184,21 @@ test('empty lists and unavailable imports are visible', async ({
   page,
 }) => {
   app.scenario = 'empty';
-  await page.goto('/ledamoter');
+  await page.goto('/2025-26/ledamoter');
   await expect(
     page.getByText('Inga träffar. Prova en annan sökning.'),
   ).toBeVisible();
   await expect(
     page.getByText('Ingen slutförd import ännu. Listan kan vara tom.'),
   ).toBeVisible();
-  await page.goto('/voteringar');
+  await page.goto('/2025-26/voteringar');
   await expect(page.getByText('Inga voteringar importerade.')).toBeVisible();
   await expect(
     page.getByText('Ingen slutförd voteringsimport ännu.'),
   ).toBeVisible();
-  await page.goto('/arenden');
+  await page.goto('/2025-26/arenden');
   await expect(page.getByText('Inga betänkanden importerade.')).toBeVisible();
-  await page.goto(`/ledamot/${member.personId}`);
+  await page.goto(`/2025-26/ledamot/${member.personId}`);
   await expect(
     page.getByText('Ingen slutförd voteringsimport för 2025/26 finns ännu.'),
   ).toBeVisible();
@@ -209,15 +209,15 @@ test('missing member profiles are distinct from API errors', async ({
   page,
 }) => {
   app.scenario = 'missing';
-  await page.goto(`/ledamot/${member.personId}`);
+  await page.goto(`/2025-26/ledamot/${member.personId}`);
   await expect(
     page.getByText('Profilen saknas i den senaste ledamotsimporten.'),
   ).toBeVisible();
-  await page.goto(`/votering/${events[0].voteId}`);
+  await page.goto(`/2025-26/votering/${events[0].voteId}`);
   await expect(
     page.getByText('Voteringen saknas i den senaste importen.'),
   ).toBeVisible();
-  await page.goto('/arende/TESTREPORT');
+  await page.goto('/2025-26/arende/TESTREPORT');
   await expect(
     page.getByText(
       'Inget beslutsunderlag har importerats för detta ärende ännu.',
@@ -230,7 +230,7 @@ test('API outage differs from empty data and refresh recovers', async ({
   page,
 }) => {
   app.scenario = 'error';
-  await page.goto('/ledamoter');
+  await page.goto('/2025-26/ledamoter');
   await expect(
     page.getByText(
       'Listan kunde inte hämtas. Kontrollera att API och databas körs.',
@@ -239,7 +239,7 @@ test('API outage differs from empty data and refresh recovers', async ({
   await expect(
     page.getByText('Inga träffar. Prova en annan sökning.'),
   ).toHaveCount(0);
-  await page.goto('/arenden');
+  await page.goto('/2025-26/arenden');
   await expect(
     page.getByText('Beslutsunderlagen kunde inte hämtas.'),
   ).toBeVisible();
@@ -256,7 +256,7 @@ test('delayed browser API request completes without losing navigation', async ({
   app,
   page,
 }) => {
-  await page.goto('/ledamoter');
+  await page.goto('/2025-26/ledamoter');
   let release!: () => void;
   app.delay = new Promise<void>((resolve) => {
     release = resolve;
@@ -284,7 +284,7 @@ test('unavailable local report keeps original document and vote links', async ({
   page,
 }) => {
   app.scenario = 'no-context';
-  await page.goto(`/votering/${events[0].voteId}`);
+  await page.goto(`/2025-26/votering/${events[0].voteId}`);
   await expect(
     page.getByRole('link', { name: 'Ärende och beslutspunkter' }),
   ).toHaveCount(0);
@@ -297,7 +297,7 @@ test('member list exposes loading and recovers on a later query after a failed p
   app,
   page,
 }) => {
-  await page.goto('/voteringar');
+  await page.goto('/2025-26/voteringar');
   let release!: () => void;
   app.delay = new Promise<void>((resolve) => {
     release = resolve;
@@ -338,7 +338,7 @@ test('member profile loading and failure are distinct from missing data', async 
   app,
   page,
 }) => {
-  await page.goto('/ledamoter');
+  await page.goto('/2025-26/ledamoter');
   // Finish the directory's browser request before delaying profile requests.
   await expect(page.locator('.member-directory a').first()).toBeVisible();
   let release!: () => void;
@@ -381,7 +381,7 @@ test('failed member import status is not presented as an unimported directory', 
   page,
 }) => {
   app.scenario = 'error';
-  await page.goto('/ledamoter');
+  await page.goto('/2025-26/ledamoter');
   await expect(
     page
       .getByRole('alert')

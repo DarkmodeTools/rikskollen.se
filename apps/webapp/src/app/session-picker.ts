@@ -1,21 +1,21 @@
+import { sessionFromUrl, sessionSlug } from './session-url';
 import { Component, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, NavigationEnd } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { filter, map, startWith } from 'rxjs';
 import {
-  DEFAULT_SESSION,
   SUPPORTED_SESSIONS,
   type Session,
 } from '../../../../packages/shared-types/src/sessions';
-export function selectedSession(route: ActivatedRoute) {
+export function selectedSession(_route: ActivatedRoute) {
+  const router = inject(Router);
   return toSignal(
-    route.queryParamMap.pipe(
-      map((params) => {
-        const value = params.get('session') ?? DEFAULT_SESSION;
-        return value; // Unsupported explicit URLs reach the API error state; never fall back silently.
-      }),
+    router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => sessionFromUrl(router.url)),
+      startWith(sessionFromUrl(router.url)),
     ),
-    { initialValue: DEFAULT_SESSION },
+    { requireSync: true },
   );
 }
 @Component({
@@ -25,8 +25,8 @@ export function selectedSession(route: ActivatedRoute) {
     <span>Riksmöte:</span>
     @for (value of sessions; track value) {
       <a
-        [routerLink]="[]"
-        [queryParams]="{ session: value, page: null, votesPage: null, voteChoice: null }"
+        [routerLink]="switchTo(value)"
+        [queryParams]="{ session: null, page: null, votesPage: null, voteChoice: null }"
         queryParamsHandling="merge"
         [attr.aria-current]="session() === value ? 'true' : null"
         >{{ value }}
@@ -44,7 +44,11 @@ export function selectedSession(route: ActivatedRoute) {
         gap: 1rem;
         margin-block: 1rem;
       }
-      .session-picker a {display:inline-flex;align-items:center;min-height:44px;}
+      .session-picker a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
       .session-picker a[aria-current='true'] {
         font-weight: 700;
         text-decoration-thickness: 3px;
@@ -53,6 +57,12 @@ export function selectedSession(route: ActivatedRoute) {
   ],
 })
 export class SessionPickerComponent {
+  private readonly router = inject(Router);
+  switchTo(value: Session) {
+    const parts = this.router.url.split('?')[0].split('/').filter(Boolean);
+    parts[0] = sessionSlug(value);
+    return ['/' + parts.join('/')];
+  }
   readonly sessions = SUPPORTED_SESSIONS;
   readonly session = selectedSession(inject(ActivatedRoute));
 }

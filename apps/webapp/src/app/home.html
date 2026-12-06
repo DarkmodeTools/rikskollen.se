@@ -11,21 +11,20 @@
   </p>
 </section>
 <nav class="home-explore" aria-label="Utforska uppgifterna">
-  <a routerLink="/arenden" [queryParams]="sessionLinks()"
+  <a [routerLink]="paths.to('/arenden')"
     ><strong>Ärenden och beslut →</strong
     ><span>Läs betänkanden, förslagspunkter och beslutssätt.</span></a
   >
-  <a routerLink="/voteringar" [queryParams]="sessionLinks()"
+  <a [routerLink]="paths.to('/voteringar')"
     ><strong>Registrerade voteringar →</strong
     ><span>Se röstposterna och följ länken till underlaget.</span></a
   >
-  <a routerLink="/ledamoter" [queryParams]="sessionLinks()"
+  <a [routerLink]="paths.to('/ledamoter')"
     ><strong>Ledamöter →</strong
     ><span>Hitta en person, uppdragen och de registrerade rösterna.</span></a
   >
 </nav>
-<form action="/ledamoter" method="get" class="search home-search">
-    @if(session() === "2026/27"){<input type="hidden" name="session" value="2026/27" />}
+<form [attr.action]="paths.url('/ledamoter')" method="get" class="search home-search">
   <label for="home-q">Hitta en ledamot efter namn, parti eller valkrets</label>
   <div>
     <input id="home-q" name="q" placeholder="Till exempel Stockholm" /><button type="submit">
@@ -51,7 +50,7 @@
               <time [attr.datetime]="report.decisionDate">{{ report.decisionDate }}</time>
             </p>
             <h3>
-              <a [routerLink]="['/arende', report.documentId]" [queryParams]="sessionLinks()">{{
+              <a [routerLink]="paths.to('/arende', report.documentId)">{{
                 report.title || report.documentId
               }}</a>
             </h3>
@@ -73,7 +72,7 @@
     } @else {
       <p>Ingen fullständig betänkandekatalog har importerats ännu.</p>
     }
-    <a routerLink="/arenden" [queryParams]="sessionLinks()">Utforska alla importerade ärenden →</a>
+    <a [routerLink]="paths.to('/arenden')">Utforska alla importerade ärenden →</a>
   </section>
   <section aria-labelledby="overview-title" class="home-statistics">
     <p class="eyebrow">Källbelagd överblick · {{ data.session }}</p>
@@ -100,7 +99,7 @@
         } @else {
           <p>Ingen slutförd voteringsimport för {{ data.session }} ännu. Antalet är okänt.</p>
         }
-        <a routerLink="/voteringar" [queryParams]="sessionLinks()">Utforska voteringarna →</a>
+        <a [routerLink]="paths.to('/voteringar')">Utforska voteringarna →</a>
       </article>
       <article class="panel home-stat" aria-labelledby="method-count-title">
         <h3 id="method-count-title">Beslutssätt på förslagspunkter</h3>
@@ -183,13 +182,13 @@
             okända.
           </p>
         }
-        <a routerLink="/arenden" [queryParams]="sessionLinks()">Läs underlagen och sammanställningen →</a>
+        <a [routerLink]="paths.to('/arenden')">Läs underlagen och sammanställningen →</a>
       </article>
     </div>
     <aside class="notice">
       Sammanställningarna beskriver källposter, inte ledamöternas närvaro eller politiska
       prestation. Saknade uppgifter betyder inte noll. Rikskollen är oberoende av Sveriges riksdag.
-      <a routerLink="/datastatus">Täckning, källuckor och kontroller</a>
+      <a [routerLink]="paths.to('/datastatus')">Täckning, källuckor och kontroller</a>
       <a
         href="https://github.com/DarkmodeTools/rikskollen.se/blob/main/docs/data-methodology.md#homepage-overview-202526"
         >Metod och räkneexempel ↗</a
@@ -204,4 +203,4 @@
     <button type="button" (click)="refresh()">Försök igen</button>
   </div>
 }
-<p class="home-about"><a routerLink="/om">Om Rikskollen, källorna och hur tjänsten byggs →</a></p>
+<p class="home-about"><a [routerLink]="paths.to('/om')">Om Rikskollen, källorna och hur tjänsten byggs →</a></p>

@@ -5,11 +5,11 @@ test('homepage explains scoped figures and links dated reports to source and det
   app,
   request,
 }) => {
-  const html = await (await request.get(`${app.url}/`)).text();
+  const html = await (await request.get(`${app.url}/2025-26`)).text();
   expect(html).toContain('Följ besluten.');
   expect(html).toContain('Syntetiskt testärende');
   expect(html).toContain('1 saknar importerade underlag');
-  await page.goto('/');
+  await page.goto('/2025-26');
   await expect(page).toHaveTitle('Utforska riksdagens beslut | Rikskollen');
   const methods = page.getByRole('article', {
     name: 'Beslutssätt på förslagspunkter',
@@ -39,10 +39,10 @@ test('homepage explains scoped figures and links dated reports to source and det
   await expect(page.getByText('31 personer', { exact: true })).toBeVisible();
   const legacy = await request.get(`${app.url}/?q=Test&page=2`);
   expect(await legacy.text()).toContain('Sida 2 av 2');
-  await page.goto('/?q=Test&page=2');
+  await page.goto('/2025-26?q=Test&page=2');
   await expect(page).toHaveURL(/ledamoter\?q=Test&page=2$/);
   await expect(page.getByText('Sida 2 av 2')).toBeVisible();
-  await page.goto('/');
+  await page.goto('/2025-26');
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -55,7 +55,7 @@ test('homepage distinguishes missing imports and outage, retains discovery and r
   app,
 }) => {
   app.scenario = 'empty';
-  await page.goto('/');
+  await page.goto('/2025-26');
   await expect(
     page.getByText(
       'Ingen slutförd voteringsimport för 2025/26 ännu. Antalet är okänt.',

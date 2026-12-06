@@ -6,20 +6,20 @@ test('SSR serves descriptive titles, canonical URLs and social cards before Java
   request,
 }) => {
   for (const [path, title] of [
-    ['/', 'Utforska riksdagens beslut | Rikskollen'],
-    ['/ledamoter', 'Ledamöter | Rikskollen'],
-    ['/om', 'Om Rikskollen | Rikskollen'],
-    ['/voteringar', 'Registrerade voteringar | Rikskollen'],
-    ['/arenden', 'Ärenden och beslutspunkter | Rikskollen'],
+    ['/2026-27', 'Utforska riksdagens beslut | Rikskollen'],
+    ['/2025-26/ledamoter', 'Ledamöter | Rikskollen'],
+    ['/2025-26/om', 'Om Rikskollen | Rikskollen'],
+    ['/2025-26/voteringar', 'Registrerade voteringar | Rikskollen'],
+    ['/2025-26/arenden', 'Ärenden och beslutspunkter | Rikskollen'],
     [
-      `/ledamot/${member.personId}`,
+      `/2025-26/ledamot/${member.personId}`,
       'Test Ledamot – ledamotsprofil | Rikskollen',
     ],
     [
-      `/votering/${events[0].voteId}`,
+      `/2025-26/votering/${events[0].voteId}`,
       'Registrerad omröstning – Syntetiskt testärende – votering | Rikskollen',
     ],
-    ['/arende/TESTREPORT', 'Syntetiskt testärende – ärende | Rikskollen'],
+    ['/2025-26/arende/TESTREPORT', 'Syntetiskt testärende – ärende | Rikskollen'],
   ]) {
     const html = await (await request.get(`${app.url}${path}`)).text();
     expect(html).toContain(`<title>${title}</title>`);
@@ -39,7 +39,7 @@ test('SSR serves descriptive titles, canonical URLs and social cards before Java
   expect((await request.get(`${app.url}/favicon.svg`)).status()).toBe(200);
   expect((await request.get(`${app.url}/favicon.ico`)).status()).toBe(200);
   expect(await (await request.get(`${app.url}/sitemap.xml`)).text()).toContain(
-    'https://rikskollen.se/voteringar',
+    'https://rikskollen.se/2025-26/voteringar',
   );
 });
 
@@ -47,22 +47,22 @@ test('client navigation replaces metadata, shares filters and does not index una
   page,
   app,
 }) => {
-  await page.goto(`/ledamot/${member.personId}?voteChoice=Ja&votesPage=1`);
+  await page.goto(`/2025-26/ledamot/${member.personId}?voteChoice=Ja&votesPage=1`);
   await expect(page).toHaveTitle('Test Ledamot – ledamotsprofil | Rikskollen');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    `https://rikskollen.se/ledamot/${member.personId}`,
+    `https://rikskollen.se/2025-26/ledamot/${member.personId}`,
   );
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
     'content',
-    `https://rikskollen.se/ledamot/${member.personId}?voteChoice=Ja&votesPage=1`,
+    `https://rikskollen.se/2025-26/ledamot/${member.personId}?voteChoice=Ja&votesPage=1`,
   );
   await page
     .getByRole('navigation', { name: 'Huvudnavigation' })
     .getByRole('link', { name: 'Voteringar' })
     .click();
   await expect(page).toHaveTitle('Registrerade voteringar | Rikskollen');
-  await page.locator(`a[href="/votering/${events[0].voteId}"]`).click();
+  await page.locator(`a[href="/2025-26/votering/${events[0].voteId}"]`).click();
   await expect(page).toHaveTitle(
     'Registrerad omröstning – Syntetiskt testärende – votering | Rikskollen',
   );
@@ -72,29 +72,29 @@ test('client navigation replaces metadata, shares filters and does not index una
   );
   await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
   await expect(page.locator('meta[name="description"]')).toHaveCount(1);
-  await page.goto('/voteringar?page=2');
+  await page.goto('/2025-26/voteringar?page=2');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://rikskollen.se/voteringar?page=2',
+    'https://rikskollen.se/2025-26/voteringar?page=2',
   );
-  await page.goto('/ledamoter?q=Test&page=2');
+  await page.goto('/2025-26/ledamoter?q=Test&page=2');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     'content',
     'noindex, follow',
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://rikskollen.se/ledamoter',
+    'https://rikskollen.se/2025-26/ledamoter',
   );
   app.scenario = 'missing';
-  await page.goto(`/ledamot/${member.personId}`);
+  await page.goto(`/2025-26/ledamot/${member.personId}`);
   await expect(page).toHaveTitle('Ledamotsprofil saknas | Rikskollen');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     'content',
     'noindex, follow',
   );
   app.scenario = 'error';
-  await page.goto('/arende/TESTREPORT');
+  await page.goto('/2025-26/arende/TESTREPORT');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     'content',
     'noindex, follow',

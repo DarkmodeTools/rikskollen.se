@@ -1,3 +1,4 @@
+import {sessionNavigation} from './session-routing';
 import { bindPageMetadata } from './page-metadata';
 import { DatePipe } from '@angular/common';
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
@@ -13,7 +14,7 @@ import { VoteHistoryComponent } from './vote-history';
   imports: [DatePipe, RouterLink, VoteHistoryComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a routerLink="/ledamoter" class="back">← Alla ledamöter</a>
+    <a [routerLink]="paths.to('/ledamoter')" class="back">← Alla ledamöter</a>
     @let state = member();
     @if (state.status === 'ready') {
       @let member = state.data;
@@ -59,6 +60,7 @@ import { VoteHistoryComponent } from './vote-history';
   `,
 })
 export class MemberDetailComponent {
+ readonly paths=sessionNavigation();
   constructor() {
     bindPageMetadata(() =>
       (() => {

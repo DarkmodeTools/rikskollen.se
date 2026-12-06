@@ -6,7 +6,7 @@ test('readable vote/report topics, exact chart counts and source links survive S
   request,
   app,
 }, testInfo) => {
-  await page.goto('/voteringar');
+  await page.goto('/2025-26/voteringar');
   const topic = page.locator('.document-list a').first();
   await expect(topic.locator('strong')).toHaveText('Registrerad omröstning');
   await expect(topic.locator('small')).toContainText('TEST1 · punkt 1');
@@ -34,13 +34,13 @@ test('readable vote/report topics, exact chart counts and source links survive S
     fullPage: true,
   });
   const html = await (
-    await request.get(`${app.url}/votering/${events[0].voteId}`)
+    await request.get(`${app.url}/2025-26/votering/${events[0].voteId}`)
   ).text();
   expect(html).toContain('Registrerad omröstning');
   expect(html).toContain('Röster i denna votering');
   for (const [name, path] of [
-    ['reports', '/arenden'],
-    ['report', '/arende/TESTREPORT'],
+    ['reports', '/2025-26/arenden'],
+    ['report', '/2025-26/arende/TESTREPORT'],
   ]) {
     await page.goto(path);
     expect(
@@ -53,7 +53,7 @@ test('readable vote/report topics, exact chart counts and source links survive S
       fullPage: true,
     });
   }
-  await page.goto(`/ledamot/${member.personId}`);
+  await page.goto(`/2025-26/ledamot/${member.personId}`);
   await expect(page.locator('.history-topic a').first()).toHaveText(
     'Registrerad omröstning',
   );
@@ -63,7 +63,7 @@ test('vote/report loading, missing and failed requests stay distinct and paging 
   app,
   page,
 }) => {
-  await page.goto('/ledamoter');
+  await page.goto('/2025-26/ledamoter');
   await expect(page.locator('.member-directory a').first()).toBeVisible();
   let release!: () => void;
   app.delay = new Promise<void>((resolve) => {
@@ -87,7 +87,7 @@ test('vote/report loading, missing and failed requests stay distinct and paging 
   }
   await expect(page.getByText('25 voteringar', { exact: true })).toBeVisible();
   app.scenario = 'error';
-  await page.goto('/voteringar?page=2');
+  await page.goto('/2025-26/voteringar?page=2');
   await expect(
     page
       .getByRole('alert')
@@ -100,8 +100,8 @@ test('vote/report loading, missing and failed requests stay distinct and paging 
     .click();
   await expect(page.getByText('25 voteringar', { exact: true })).toBeVisible();
   for (const [path, loading] of [
-    [`/votering/${events[0].voteId}`, 'Voteringen'],
-    ['/arende/TESTREPORT', 'Beslutsunderlaget'],
+    [`/2025-26/votering/${events[0].voteId}`, 'Voteringen'],
+    ['/2025-26/arende/TESTREPORT', 'Beslutsunderlaget'],
   ]) {
     app.scenario = 'error';
     await page.goto(path);

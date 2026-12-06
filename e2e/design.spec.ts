@@ -6,7 +6,7 @@ test('member layout has room to read and chart retains full counts after filteri
   request,
   app,
 }, testInfo) => {
-  await page.goto('/ledamoter');
+  await page.goto('/2025-26/ledamoter');
   const firstMember = page.locator('.member-directory a').first();
   const row = await firstMember.boundingBox();
   expect(row!.height).toBeGreaterThanOrEqual(100);
@@ -42,6 +42,6 @@ test('member layout has room to read and chart retains full counts after filteri
     path: testInfo.outputPath('profile.png'),
     fullPage: true,
   });
-  const response = await request.get(`${app.url}/ledamot/${member.personId}`);
+  const response = await request.get(`${app.url}/2025-26/ledamot/${member.personId}`);
   expect(await response.text()).toContain('Fördelning av källans noteringar');
 });

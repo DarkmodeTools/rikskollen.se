@@ -1,9 +1,10 @@
+import {sessionNavigation} from './session-routing';
 import { SessionPickerComponent, selectedSession } from './session-picker';
 import { bindPageMetadata } from './page-metadata';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map, switchMap } from 'rxjs';
+import { combineLatest, map, switchMap } from 'rxjs';
 import { requestState, type RequestState } from './request-state';
 import { MemberService, type DecisionList } from './member.service';
 
@@ -101,7 +102,7 @@ import { MemberService, type DecisionList } from './member.service';
       <ul class="members document-list">
         @for (report of result.items; track report.documentId) {
           <li>
-            <a [routerLink]="['/arende', report.documentId]">
+            <a [routerLink]="paths.to('/arende', report.documentId)">
               <div class="list-main">
                 <strong>{{ report.title }}</strong>
                 <small>{{ report.session }}:{{ report.designation }}</small>
@@ -119,11 +120,11 @@ import { MemberService, type DecisionList } from './member.service';
       </ul>
       <nav class="pagination" aria-label="Sidindelning">
         @if (result.page > 1) {
-          <a routerLink="/arenden" [queryParams]="{ session: session() === '2025/26' ? null : session(), page: result.page - 1 }">← Föregående</a>
+          <a [routerLink]="paths.to('/arenden')" [queryParams]="{ page: result.page - 1 }">← Föregående</a>
         }
         <span>Sida {{ result.page }} av {{ pages(result.total, result.limit) }}</span>
         @if (result.page * result.limit < result.total) {
-          <a routerLink="/arenden" [queryParams]="{ session: session() === '2025/26' ? null : session(), page: result.page + 1 }">Nästa →</a>
+          <a [routerLink]="paths.to('/arenden')" [queryParams]="{ page: result.page + 1 }">Nästa →</a>
         }
       </nav>
     } @else if (pageState.status === 'loading') {
@@ -134,8 +135,8 @@ import { MemberService, type DecisionList } from './member.service';
   `,
 })
 export class DecisionListComponent {
+ readonly paths=sessionNavigation();
   readonly session = selectedSession(inject(ActivatedRoute));
-  readonly sessionLinks = () => this.session() === '2025/26' ? {} : {session:this.session()};
   constructor() {
     bindPageMetadata(() => ({
       title: 'Ärenden och beslutspunkter',
@@ -148,8 +149,8 @@ export class DecisionListComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly service = inject(MemberService);
   readonly result = toSignal(
-    this.route.queryParamMap.pipe(
-      map((params) => Math.max(1, Number(params.get('page')) || 1)),
+    combineLatest([this.route.queryParamMap,this.route.paramMap]).pipe(
+      map(([params]) => Math.max(1, Number(params.get('page')) || 1)),
       switchMap((page) => requestState(this.service.decisions(page))),
     ),
     { initialValue: { status: 'loading' } as RequestState<DecisionList> },

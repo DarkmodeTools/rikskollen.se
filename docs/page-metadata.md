@@ -31,3 +31,9 @@ Preview: [social card](../apps/webapp/public/social-preview.png).
 ## Homepage and directory routes (2026-11-17)
 
 The root `/` now describes the 2025/26 overview and uses its own title/canonical URL. The directory has moved to `/ledamoter`; its search results remain noindex and consolidate to the directory canonical, while unfiltered directory pagination retains `page`. Old root `q`/`page` links redirect with their queries preserved. The sitemap includes both the homepage and directory alongside the existing discovery/transparency routes. The homepage remains indexable during an overview API failure because its static scope, search and discovery links remain useful; failed counts are not rendered as zero. Existing detail/error-page metadata rules are unchanged.
+
+## Session routes (December 6 follow-up)
+
+Public data pages use `/2026-27/...` and `/2025-26/...`. Their canonical and social URLs retain the named session; supported list pages also retain their page number. Member-search queries remain noindex. The root temporarily redirects to the newest supported selection. Legacy query-based session links redirect with filters and anchors preserved, while API selectors remain compatible. Both named sessions appear in the sitemap; static asset URLs stay at the site root. Verify SSR redirects, hydration, search forms and fragment reloads before accepting the deployed web image.
+
+Implementation validation: production web build, E2E TypeScript check, ten Angular unit tests and all 68 desktop/mobile browser cases passed. Eight focused session-path cases also passed after final capture updates. Tests cover first/default selection, path-only data refresh, legacy redirects, query/filter retention, source-ID links, SSR metadata, search without JavaScript and fragment reloads. Production rollout remains pending review/approval.

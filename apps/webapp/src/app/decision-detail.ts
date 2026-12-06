@@ -1,3 +1,4 @@
+import {sessionNavigation} from './session-routing';
 import { bindPageMetadata } from './page-metadata';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
@@ -12,7 +13,7 @@ import { MemberService, type DecisionTrail } from './member.service';
   selector: 'app-decision-detail',
   imports: [DatePipe, RouterLink],
   template: `
-    <a routerLink="/arenden" queryParamsHandling="merge" class="back">← Ärenden</a>
+    <a [routerLink]="paths.to('/arenden')" queryParamsHandling="merge" class="back">← Ärenden</a>
     @let pageState = trail();
     @if (pageState.status === 'ready') {
       @let data = pageState.data;
@@ -52,7 +53,7 @@ import { MemberService, type DecisionTrail } from './member.service';
           </p>
           @if (point.sourceVoteId) {
             @if (point.localVoteAvailable) {
-              <a [routerLink]="['/votering', point.sourceVoteId]" [queryParams]="{session:data.document.session === '2026/27' ? '2026/27' : null}" queryParamsHandling="merge">Visa registrerad votering →</a>
+              <a [routerLink]="paths.to('/votering', point.sourceVoteId)"  queryParamsHandling="merge">Visa registrerad votering →</a>
             } @else {
               <a
                 [href]="'https://data.riksdagen.se/votering/' + point.sourceVoteId"
@@ -84,6 +85,7 @@ import { MemberService, type DecisionTrail } from './member.service';
   `,
 })
 export class DecisionDetailComponent {
+ readonly paths=sessionNavigation();
   constructor() {
     bindPageMetadata(() =>
       (() => {

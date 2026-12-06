@@ -5,13 +5,13 @@ test('transparency is server rendered, indexable and available without the data 
   request,
 }) => {
   app.scenario = 'error';
-  const response = await request.get(`${app.url}/om`);
+  const response = await request.get(`${app.url}/2025-26/om`);
   expect(response.status()).toBe(200);
   const html = await response.text();
   expect(html).toContain('<title>Om Rikskollen | Rikskollen</title>');
-  expect(html).toContain('href="https://rikskollen.se/om"');
+  expect(html).toContain('href="https://rikskollen.se/2025-26/om"');
   expect(html).toContain(
-    'property="og:url" content="https://rikskollen.se/om"',
+    'property="og:url" content="https://rikskollen.se/2025-26/om"',
   );
   expect(html).toContain('content="index, follow"');
   expect(html).toContain('AI-assisterade kodverktyg');
@@ -23,7 +23,7 @@ test('transparency is server rendered, indexable and available without the data 
   expect(html).toContain('AGPL-3.0-only');
   expect(html).toContain('https://github.com/DarkmodeTools/rikskollen.se/blob/main/LICENSE');
   const sitemap = await (await request.get(`${app.url}/sitemap.xml`)).text();
-  expect(sitemap).toContain('<loc>https://rikskollen.se/om</loc>');
+  expect(sitemap).toContain('<loc>https://rikskollen.se/2025-26/om</loc>');
   expect(app.requests.filter((path) => path.startsWith('/api/'))).toEqual([]);
 });
 
@@ -31,7 +31,7 @@ test('about navigation, privacy anchors and source links work on keyboard and na
   page,
   app,
 }, testInfo) => {
-  await page.goto('/');
+  await page.goto('/2025-26');
   const footer = page.getByRole('contentinfo');
   const about = footer.getByRole('link', {
     name: 'Om Rikskollen',
@@ -125,6 +125,6 @@ test('about navigation, privacy anchors and source links work on keyboard and na
   await expect(page).toHaveTitle('Om Rikskollen | Rikskollen');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://rikskollen.se/om',
+    'https://rikskollen.se/2025-26/om',
   );
 });

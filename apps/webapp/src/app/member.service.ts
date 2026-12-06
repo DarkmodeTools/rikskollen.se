@@ -1,5 +1,6 @@
+import {sessionFromUrl} from './session-url';
 import { Router } from '@angular/router';
-import { DEFAULT_SESSION, type Session } from '../../../../packages/shared-types/src/sessions';
+import { type Session } from '../../../../packages/shared-types/src/sessions';
 import type { Overview } from '../../../../packages/shared-types/src/overview';
 import type { DataStatus } from '../../../../packages/shared-types/src/data-status';
 import { HttpClient } from '@angular/common/http';
@@ -47,11 +48,7 @@ export interface ImportStatus {
 @Injectable({ providedIn: 'root' })
 export class MemberService {
   private readonly router = inject(Router);
-  session(): Session {
-    const value = this.router.parseUrl(this.router.url).queryParams['session'] ?? DEFAULT_SESSION;
-    return value as Session; // API validates explicit selections, including unsupported URLs.
-  }
-  sessionParams() {return this.session() === DEFAULT_SESSION ? {} : {session:this.session()};}
+  session(): Session {return sessionFromUrl(this.router.url);}
   private readonly http = inject(HttpClient);
   private readonly base = isPlatformServer(inject(PLATFORM_ID))
     ? process.env['API_BASE_URL'] || 'http://localhost:3000'
