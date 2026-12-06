@@ -1,5 +1,7 @@
 name: Vote archive encoding diagnostic
 on:
+  push:
+    branches: [fix/import-encoding-and-metadata]
   pull_request:
     branches: [main]
     paths:
