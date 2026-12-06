@@ -154,3 +154,7 @@ A read-only parse of the complete [2026/27 vote archive](https://data.riksdagen.
 Archive SHA-256: `d063680474f8b607396a24c2ed4fe741cf51b90086f8dda89ce9f2c8305e38e8`; ordered catalog-page hash: `c554ec03b92abfbbea66c1915320061239a7b4271e8aeee1d994264f4528b0d9`; NU8 response hash: `99aea64da9773547bfa8ded2b9e6e37c4f1959addd68f67460a47d520681ef8b`. Hashes are audit identifiers, not retained raw source bytes.
 
 Existing numerator/denominator/exclusion definitions apply independently per session. No cross-session total, political ranking or new absence/attendance metric is introduced. A new session without a complete snapshot is unavailable; it is not silently replaced by the historical session. Historical query defaults remain 2025/26 to preserve existing links; choose 2026/27 explicitly in the session selector or query.
+
+## ZIP filename encoding correction — December 6
+
+PR #43 decodes legacy unflagged ZIP filenames using ZIP CP437 semantics; JSON payloads remain strict UTF-8. Both official archives passed (816 events, 284784 choices, 51 affected filenames). No denominator or source identifier semantics change. Corrected snapshots require production replay; see [evidence](import-navigation-triage.md) and [handoff](handoff.md).
