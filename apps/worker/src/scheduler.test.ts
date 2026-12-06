@@ -292,6 +292,118 @@ test(
 );
 
 test(
+  'mixed-case report IDs advance rotation after unchanged checks without publishing versions',
+  { skip: !process.env.DATABASE_URL },
+  async () => {
+    const { refreshDecisions } = await import('./refresh-decisions');
+    const { pgPool } = createDatabaseClient();
+    const ids = ['HD01FiU981', 'HD01FiU982'];
+    const before = (
+      await pgPool.query('SELECT id FROM import_attempts')
+    ).rows.map((row) => row.id);
+    const fixture = (id: string) =>
+      decisionFixture.replace(/HD01TU8/g, id).replace(/TU8/g, id.slice(4));
+    let catalogId: string | undefined;
+    try {
+      catalogId = (
+        await pgPool.query(`INSERT INTO report_catalog_runs
+        (session,source_url,source_hash,expected_count,page_count,completed_at)
+        VALUES ('2025/26','fixture','fixture',2,1,'2031-01-01') RETURNING id`)
+      ).rows[0].id;
+      await pgPool.query(
+        "INSERT INTO report_catalog_pages (run_id,page,source_url,source_hash,item_count) VALUES ($1,1,'fixture','fixture',2)",
+        [catalogId],
+      );
+      for (const [index, id] of ids.entries()) {
+        await pgPool.query(
+          `INSERT INTO report_catalog_entries (run_id,document_id,designation,title,page,source_date)
+          VALUES ($1,$2,$3,'Mixed-case fixture',1,'2025-01-01')`,
+          [catalogId, id, id.slice(4)],
+        );
+        await syncDecision(id, async () => fixture(id));
+        await pgPool.query(
+          'UPDATE decision_import_runs SET completed_at = $2 WHERE document_id = $1',
+          [id, new Date(Date.UTC(2025, 0, 1 + index))],
+        );
+        await pgPool.query(
+          "UPDATE import_attempts SET finished_at = '2025-01-01' WHERE document_id = $1",
+          [id.toUpperCase()],
+        );
+      }
+      const versionsBefore = (
+        await pgPool.query(
+          'SELECT id,document_id,completed_at FROM decision_import_runs WHERE document_id = ANY($1::text[]) ORDER BY document_id',
+          [ids],
+        )
+      ).rows;
+      const fetched: string[] = [];
+      const load = async (url: string) => {
+        const id = ids.find((id) => url.endsWith(`/${id}.json`));
+        assert.ok(id, 'only fixture reports may be fetched');
+        fetched.push(id);
+        return fixture(id);
+      };
+      for (const id of ids) {
+        assert.deepEqual(
+          await withImportLock(() => refreshDecisions(1, load, now), true),
+          { checked: 1, published: 0, unavailable: 0 },
+        );
+        const child = (
+          await pgPool.query(
+            'SELECT document_id,unchanged,status FROM import_attempts WHERE document_id = $1 ORDER BY started_at DESC,id DESC LIMIT 1',
+            [id.toUpperCase()],
+          )
+        ).rows[0];
+        assert.deepEqual(child, {
+          document_id: id.toUpperCase(),
+          unchanged: true,
+          status: 'succeeded',
+        });
+        // Keep the eligibility clock deterministic while preserving the old snapshot.
+        await pgPool.query(
+          "UPDATE import_attempts SET finished_at = $2 WHERE document_id = $1 AND finished_at > '2025-01-01'",
+          [id.toUpperCase(), now],
+        );
+      }
+      assert.deepEqual(
+        fetched,
+        ids,
+        'second pass must advance to the other old report',
+      );
+      assert.deepEqual(
+        await withImportLock(() => refreshDecisions(1, load, now), true),
+        { checked: 0, published: 0, unavailable: 0 },
+      );
+      assert.deepEqual(fetched, ids, 'fresh reports must not be fetched again');
+      assert.deepEqual(
+        (
+          await pgPool.query(
+            'SELECT id,document_id,completed_at FROM decision_import_runs WHERE document_id = ANY($1::text[]) ORDER BY document_id',
+            [ids],
+          )
+        ).rows,
+        versionsBefore,
+        'unchanged checks preserve publication identity and time',
+      );
+    } finally {
+      if (catalogId)
+        await pgPool.query('DELETE FROM report_catalog_runs WHERE id = $1', [
+          catalogId,
+        ]);
+      await pgPool.query(
+        'DELETE FROM decision_import_runs WHERE document_id = ANY($1::text[])',
+        [ids],
+      );
+      await pgPool.query(
+        'DELETE FROM import_attempts WHERE NOT (id = ANY($1::uuid[]))',
+        [before],
+      );
+      await pgPool.end();
+    }
+  },
+);
+
+test(
   'scheduled missing-report batches continue past a failed document and report partial publication',
   { skip: !process.env.DATABASE_URL },
   async () => {
