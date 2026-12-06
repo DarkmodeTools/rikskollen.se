@@ -38,3 +38,7 @@ Use pnpm workspace commands from the repository root unless a package explicitly
 ## M4 deployment acceptance gate
 
 After M4.0 implementation, verify and record every mandatory row in [the M4.0 test protocol](docs/m4.0-test-protocol.md) for the deployed commit before starting the next feature or M4 implementation slice. CI is evidence for container checks, not for host HTTPS, browser behaviour or real-data imports. Leave unperformed checks NOT RUN or BLOCKED. Fixes within M4.0 may continue until the protocol passes.
+
+## Current work handoff
+
+Read [docs/handoff.md](docs/handoff.md) before resuming work; verify its baseline against Git and live evidence. Update it at handoff boundaries.

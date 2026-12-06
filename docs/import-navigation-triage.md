@@ -145,8 +145,12 @@ Runs [47665756705](https://github.com/DarkmodeTools/rikskollen.se/actions/runs/4
 ```sh
 RIKSDAG_SESSION=2025/26 pnpm --filter @rikskollen/worker sync:votes
 RIKSDAG_SESSION=2026/27 pnpm --filter @rikskollen/worker sync:votes
-````
+```
 
 The CLI defaults to forced import (onlyChanged=false); it creates new completed snapshots, not in-place rewrites. Do not delete previous snapshots. Compare counts to current official archives, not hard-coded December counts. Verify no control characters in active document IDs, all affected IDs match source, and catalog/decision joins and titles resolve in each session. Verify original vote URL, historical navigation, and correction rotation. Resume scheduler and verify subsequent runs.
 
 Rollback: stop overlapping imports, restore previous application revision and use the verified pre-rollout database backup if snapshot selection must be reverted. Database restoration may discard subsequent writes; coordinate downtime and assess intervening changes before restoring. Do not manually delete completed runs without a separately reviewed recovery plan. Exact host/container commands and backup availability require operator confirmation. Keep #42 open until live acceptance.
+
+### Post-merge handoff
+
+PR #43 merged. Staging also passed at bc83e0c. Use the actual Compose worker commands and approval gates in [current handoff](handoff.md). Production acceptance remains pending.
