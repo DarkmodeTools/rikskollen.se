@@ -50,3 +50,17 @@ The operator chose AGPL-3.0 on November 18. `LICENSE` contains the official vers
 7. Verify API logs omit request paths/search/IP/header values. Review Cloudflare and shared proxy settings before claiming privacy acceptance. Do not remove old logs or alter shared host logging without separate approval.
 
 Production acceptance remains NOT RUN. Privacy account-level verification is an explicit release blocker until evidence is supplied; implementing these slices does not certify v1.0.
+
+
+## December 6 — P0 identifier integrity investigation (#42)
+
+Operator confirms PR #41 is deployed. Release remains blocked on data integrity. Vote `b3b9ce2c-aa2a-4c52-847c-362db4c7a6c8` links to `HE01UF%C2%94U1` rather than `HE01UF%C3%B6U1`; the latter authoritative document exists and has a title.
+
+Static code findings (not yet raw archive or database verification):
+
+- `clients/vote-dataset.ts`: `fflate.unzipSync` supplies filenames; JSON contents use fatal UTF-8 decoding independently. `parseVoteFile` derives document ID from filename and validates only prefix plus first committee letter. U+0094 later in the ID passes. Byte 0x94 represents ö in CP437/CP850; inspect central/local ZIP filename bytes, UTF-8 flag and Unicode path extra field before choosing a decoder. Do not globally replace control characters.
+- `clients/decision-status.ts` and `report-catalog.ts`: full report ID schema already accepts Swedish letters and rejects controls; compare source IDs and designations against archive and vote detail. HTTP text decoding is non-fatal here and in shared HTTP helper; audit separately.
+- `vote-context.ts`: case-insensitive, session-scoped joins cannot match corrupted IDs, explaining missing report title if catalog/status exists. Verify actual rows independently.
+- `sync-votes.ts`: detail enrichment selects only missing dates or null document IDs; malformed non-null IDs with dates bypass it. `vote-detail.ts` validates UUID/session/designation/point but does not currently extract dok_id. The unchanged shortcut compares filenames/content/detail hashes, not derived identifiers; a parser-only repair may require forced reimport or derived-field comparison.
+
+Next: capture official archives for both sessions and inspect raw filename bytes/flags, compare JSON designation and authoritative detail dok_id, reproduce with a byte-level fixture, establish canonical identifier policy and reject unexplained mismatches. Audit existing snapshots read-only, then publish corrected snapshots without rewriting historical provenance. Verify counts, links, titles, scheduler and correction rotation. No production changes or tests executed in this investigation pass.
