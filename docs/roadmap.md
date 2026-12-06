@@ -215,6 +215,6 @@ The session-aware slice implements source selection, independent scheduling/chec
 
 ## P0 vote identifier integrity (#42)
 
-PR #41 is the confirmed production baseline. PR #43 replaces ZIP decoding and passes both official archive parser checks (816 votes, 284784 choices, 51 affected filenames). See [investigation and rollout gates](import-navigation-triage.md). P0 remains open until approved production deployment, fresh snapshots for both sessions and live metadata/link/correction verification.
+PR #43's corrected ZIP decoding was deployed from main commit `0069cabd0d11bd5da860e53392d618390cbdeb38` on December 6. Fresh vote snapshots for both sessions match their official archive hashes/counts, contain no control-character IDs, and show 49 and 2 corrected `ö` identifiers. The affected live vote resolves to `HE01UFöU1`, its report title and source links; health, HTTPS smoke and browser checks passed.
 
-PR #43 is merged; production rollout and acceptance are next. See [current handoff](handoff.md). PR #41 remains the last confirmed deployed baseline.
+The data/title acceptance passed, but the daily correction-rotation pass was not due during rollout. Keep #42 open until the next independent session correction outcomes are observed and the issue receives normal close-out. See [production acceptance evidence](import-navigation-triage.md#production-acceptance--2026-12-06) and the [current handoff](handoff.md).
