@@ -57,7 +57,7 @@ test('title lookup is bounded to selected history/latest documents, with case/se
           rows: [attempt('4', 'HD01TU8'), attempt('5', 'HD01TU8', '2024/25')],
         };
       }
-      if (sql.includes('min(started_at)'))
+      if (sql.includes('AS "trackingStartedAt"'))
         return { rows: [{ total: 100000, trackingStartedAt: now }] };
       return { rows: [] };
     },

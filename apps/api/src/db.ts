@@ -1,3 +1,4 @@
+import { readSession } from './session';
 import { readOverview } from './overview';
 import { readDataStatus } from './data-status';
 import { withVoteContext } from './vote-context';
@@ -104,7 +105,7 @@ export async function checkDatabaseReady() {
 }
 
 // Vote rows are scoped to the most recent completed session snapshot.
-export async function getVoteRun(session = '2025/26') {
+export async function getVoteRun(session: string = readSession()) {
   const [run] = await db
     .select()
     .from(voteImportRuns)
@@ -120,7 +121,7 @@ export async function getVoteRun(session = '2025/26') {
 }
 export async function listVotes(page: number, limit: number) {
   const run = await getVoteRun();
-  if (!run) return { items: [], total: 0, page, limit, session: '2025/26' };
+  if (!run) return { items: [], total: 0, page, limit, session: readSession() };
   const [total] = await db
     .select({ count: count() })
     .from(voteEvents)
@@ -138,8 +139,12 @@ export async function listVotes(page: number, limit: number) {
     .offset((page - 1) * limit);
   return { items: await withVoteContext(pgPool, items), total: total.count, page, limit, session: run.session };
 }
-export async function getVote(voteId: string) {
-  const run = await getVoteRun();
+export async function getVote(voteId: string, session?: string) {
+  const [identity] = await db.select({session:voteEvents.session}).from(voteEvents)
+    .innerJoin(voteImportRuns, eq(voteImportRuns.id,voteEvents.runId))
+    .where(and(eq(voteEvents.voteId,voteId),session ? eq(voteEvents.session,session) : undefined,isNotNull(voteImportRuns.completedAt))).limit(1);
+  if (!identity) return null;
+  const run = await getVoteRun(identity.session);
   if (!run) return null;
   const [event] = await db
     .select()
@@ -227,7 +232,7 @@ export async function getDecisionTrail(documentId: string) {
 export async function listDecisions(page: number, limit: number) {
   const latest = `WITH latest AS (
     SELECT DISTINCT ON (upper(document_id)) id, document_id, source_url, completed_at, expected_points
-    FROM decision_import_runs WHERE completed_at IS NOT NULL
+    FROM decision_import_runs r WHERE completed_at IS NOT NULL AND EXISTS (SELECT 1 FROM decision_documents d WHERE d.run_id=r.id AND d.session='${readSession()}')
     ORDER BY upper(document_id), completed_at DESC, id DESC
   )`;
   const total = await pgPool.query<{ count: number }>(`${latest} SELECT count(*)::int AS count FROM latest`);
@@ -243,7 +248,7 @@ export async function listDecisions(page: number, limit: number) {
 
   const voteRun = await getVoteRun();
   const [catalogRun] = await db.select().from(reportCatalogRuns)
-    .where(and(eq(reportCatalogRuns.session, '2025/26'), isNotNull(reportCatalogRuns.completedAt)))
+    .where(and(eq(reportCatalogRuns.session, readSession()), isNotNull(reportCatalogRuns.completedAt)))
     .orderBy(desc(reportCatalogRuns.completedAt), desc(reportCatalogRuns.id)).limit(1);
   let catalogCoverage = null;
   let decisionMethodSummary = null;
@@ -334,7 +339,7 @@ export async function getMemberVotes(
   choice?: string,
 ) {
   const run = await getVoteRun();
-  if (!run) return { items: [], total: 0, page, limit, session: '2025/26', choice: choice ?? null, summary: null };
+  if (!run) return { items: [], total: 0, page, limit, session: readSession(), choice: choice ?? null, summary: null };
   const where = and(
     eq(voteChoices.runId, run.id),
     eq(voteChoices.personId, personId),

@@ -1,3 +1,4 @@
+import { SessionPickerComponent, selectedSession } from './session-picker';
 import { bindPageMetadata } from './page-metadata';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -9,10 +10,11 @@ import { MemberService, type DecisionList } from './member.service';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-decision-list',
-  imports: [RouterLink],
+  imports: [SessionPickerComponent, RouterLink],
   template: `
+    <app-session-picker />
     <section class="intro">
-      <p class="eyebrow">Betänkanden · 2025/26</p>
+      <p class="eyebrow">Betänkanden · {{ session() }}</p>
       <h1>Ärenden och beslutspunkter</h1>
       <p>
         Importerade betänkanden med utskottets förslag och källans uppgift om hur varje punkt
@@ -117,11 +119,11 @@ import { MemberService, type DecisionList } from './member.service';
       </ul>
       <nav class="pagination" aria-label="Sidindelning">
         @if (result.page > 1) {
-          <a routerLink="/arenden" [queryParams]="{ page: result.page - 1 }">← Föregående</a>
+          <a routerLink="/arenden" [queryParams]="{ session: session() === '2025/26' ? null : session(), page: result.page - 1 }">← Föregående</a>
         }
         <span>Sida {{ result.page }} av {{ pages(result.total, result.limit) }}</span>
         @if (result.page * result.limit < result.total) {
-          <a routerLink="/arenden" [queryParams]="{ page: result.page + 1 }">Nästa →</a>
+          <a routerLink="/arenden" [queryParams]="{ session: session() === '2025/26' ? null : session(), page: result.page + 1 }">Nästa →</a>
         }
       </nav>
     } @else if (pageState.status === 'loading') {
@@ -132,6 +134,8 @@ import { MemberService, type DecisionList } from './member.service';
   `,
 })
 export class DecisionListComponent {
+  readonly session = selectedSession(inject(ActivatedRoute));
+  readonly sessionLinks = () => this.session() === '2025/26' ? {} : {session:this.session()};
   constructor() {
     bindPageMetadata(() => ({
       title: 'Ärenden och beslutspunkter',

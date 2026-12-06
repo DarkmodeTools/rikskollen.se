@@ -1,3 +1,4 @@
+import { importSession, scheduledSessions, withSession } from './lib/session';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createDatabaseClient } from '@rikskollen/db';
 import type { ImportJob } from '@rikskollen/shared-types';
@@ -72,7 +73,7 @@ export async function scheduledPass(
     try {
       const result = await pgPool.query<LastAttempt & { job: ImportJob }>(`
         SELECT DISTINCT ON (job) job, status, started_at AS "startedAt", finished_at AS "finishedAt"
-        FROM import_attempts WHERE (session = '2025/26' OR (job = 'persons' AND session IS NULL))
+        FROM import_attempts WHERE (session = '${importSession()}' OR (job = 'persons' AND session IS NULL))
         ORDER BY job, started_at DESC, id DESC`);
       latest = Object.fromEntries(result.rows.map((row) => [row.job, row]));
     } finally {
@@ -106,6 +107,7 @@ async function main() {
   )
     throw new Error('Usage: scheduler.js [--once | --check]');
   const limit = batchLimit();
+  const sessions = scheduledSessions();
   if (process.argv.includes('--check')) {
     console.log(
       JSON.stringify({
@@ -113,6 +115,7 @@ async function main() {
         tickSeconds: 900,
         maxPassSeconds: 1800,
         jobs: scheduledJobs,
+        sessions: scheduledSessions(),
       }),
     );
     return;
@@ -132,7 +135,11 @@ async function main() {
       30 * 60 * 1000,
     );
     try {
-      const results = await scheduledPass(limit);
+      const results = [];
+      for (const session of sessions) {
+        const checked = await withSession(session, () => scheduledPass(limit));
+        results.push(...checked.map(row => ({...row, session: row.job === 'persons' ? null : session})));
+      }
       console.log(JSON.stringify({ event: 'scheduled-pass', results }));
       if (once && results.some((result) => result.status === 'failed'))
         process.exitCode = 1;

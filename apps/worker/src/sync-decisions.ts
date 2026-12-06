@@ -1,3 +1,5 @@
+import { importSession } from './lib/session';
+import { documentSession } from '@rikskollen/shared-types';
 import {
   recordImportAttempt,
   type AttemptProgress,
@@ -27,7 +29,7 @@ export async function syncDecision(
     {
       dataset: 'decisions',
       job: 'decision',
-      session: '2025/26',
+      session: documentIdSchema.safeParse(documentId).success ? documentSession(documentId) : importSession(),
       documentId: documentIdSchema.safeParse(documentId).success
         ? documentId.toUpperCase()
         : undefined,
@@ -92,7 +94,7 @@ async function executeSyncDecision(
       }>(
         `
         SELECT r.*, (SELECT count(*)::int FROM decision_points WHERE run_id = r.id) AS actual,
-          (SELECT count(*)::int FROM decision_documents WHERE run_id = r.id AND session = '2025/26') AS documents
+          (SELECT count(*)::int FROM decision_documents WHERE run_id = r.id AND session = '${documentSession(id)}') AS documents
         FROM decision_import_runs r WHERE document_id = $1 AND completed_at IS NOT NULL
         ORDER BY completed_at DESC, id DESC LIMIT 1`,
         [id],

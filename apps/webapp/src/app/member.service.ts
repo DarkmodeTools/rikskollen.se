@@ -1,3 +1,5 @@
+import { Router } from '@angular/router';
+import { DEFAULT_SESSION, type Session } from '../../../../packages/shared-types/src/sessions';
 import type { Overview } from '../../../../packages/shared-types/src/overview';
 import type { DataStatus } from '../../../../packages/shared-types/src/data-status';
 import { HttpClient } from '@angular/common/http';
@@ -44,11 +46,17 @@ export interface ImportStatus {
 
 @Injectable({ providedIn: 'root' })
 export class MemberService {
+  private readonly router = inject(Router);
+  session(): Session {
+    const value = this.router.parseUrl(this.router.url).queryParams['session'] ?? DEFAULT_SESSION;
+    return value as Session; // API validates explicit selections, including unsupported URLs.
+  }
+  sessionParams() {return this.session() === DEFAULT_SESSION ? {} : {session:this.session()};}
   private readonly http = inject(HttpClient);
   private readonly base = isPlatformServer(inject(PLATFORM_ID))
     ? process.env['API_BASE_URL'] || 'http://localhost:3000'
     : '';
-  overview() { return this.http.get<Overview>(`${this.base}/api/overview`); }
+  overview() { return this.http.get<Overview>(`${this.base}/api/overview`, {params:{session:this.session()}}); }
   list(q: string, page: number) {
     return this.http.get<MemberList>(`${this.base}/api/persons`, {
       params: { q, page, limit: 30 },
@@ -58,27 +66,27 @@ export class MemberService {
     return this.http.get<Member>(`${this.base}/api/persons/${encodeURIComponent(id)}`);
   }
   votes(page: number) {
-    return this.http.get<VoteList>(`${this.base}/api/votes`, { params: { page, limit: 30 } });
+    return this.http.get<VoteList>(`${this.base}/api/votes`, { params: { page, limit: 30, session:this.session() } });
   }
   vote(id: string) {
-    return this.http.get<VoteDetail>(`${this.base}/api/votes/${encodeURIComponent(id)}`);
+    return this.http.get<VoteDetail>(`${this.base}/api/votes/${encodeURIComponent(id)}`, {params:{session:this.session()}});
   }
   voteStatus() {
-    return this.http.get<VoteStatus | null>(`${this.base}/api/votes/import-status`);
+    return this.http.get<VoteStatus | null>(`${this.base}/api/votes/import-status`, {params:{session:this.session()}});
   }
   decision(id: string) {
     return this.http.get<DecisionTrail>(`${this.base}/api/decisions/${encodeURIComponent(id)}`);
   }
   decisions(page: number) {
-    return this.http.get<DecisionList>(`${this.base}/api/decisions`, { params: { page, limit: 30 } });
+    return this.http.get<DecisionList>(`${this.base}/api/decisions`, { params: { page, limit: 30, session:this.session() } });
   }
   memberVotes(id: string, page: number, choice: string | null = null) {
     return this.http.get<MemberVotes>(`${this.base}/api/persons/${encodeURIComponent(id)}/votes`, {
-      params: { page, limit: 20, ...(choice === null ? {} : { choice }) },
+      params: { page, session:this.session(), limit: 20, ...(choice === null ? {} : { choice }) },
     });
   }
   dataStatus(page: number) {
-    return this.http.get<DataStatus>(`${this.base}/api/data-status`, { params: { page } });
+    return this.http.get<DataStatus>(`${this.base}/api/data-status`, { params: { page, session:this.session() } });
   }
   status() {
     return this.http.get<ImportStatus | null>(`${this.base}/api/import-status`);

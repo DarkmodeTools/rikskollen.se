@@ -1,3 +1,4 @@
+import { readSession } from './session';
 import type { createDatabaseClient } from '@rikskollen/db';
 import type {
   DataStatus,
@@ -33,10 +34,11 @@ export async function readDataStatus(
     await client.query(
       'BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY',
     );
+    const scopedAttempts = `${attempts} WHERE (session = '${readSession()}' OR (job = 'persons' AND session IS NULL))`;
     const coverage = await readCoverage(client);
     const unavailable = await client.query(`
-      WITH catalog AS (SELECT id FROM report_catalog_runs WHERE session = '2025/26' AND completed_at IS NOT NULL ORDER BY completed_at DESC, id DESC LIMIT 1),
-      latest AS (SELECT DISTINCT ON (document_id) * FROM decision_source_checks WHERE session = '2025/26' ORDER BY document_id, checked_at DESC, id DESC)
+      WITH catalog AS (SELECT id FROM report_catalog_runs WHERE session = '${readSession()}' AND completed_at IS NOT NULL ORDER BY completed_at DESC, id DESC LIMIT 1),
+      latest AS (SELECT DISTINCT ON (document_id) * FROM decision_source_checks WHERE session = '${readSession()}' ORDER BY document_id, checked_at DESC, id DESC)
       SELECT l.document_id AS "documentId", c.title, l.source_url AS "sourceUrl", l.checked_at AS "checkedAt", l.reason,
         EXISTS (SELECT 1 FROM decision_import_runs r JOIN decision_documents d ON d.run_id = r.id
           WHERE upper(r.document_id) = l.document_id AND d.session = l.session AND r.completed_at IS NOT NULL) AS "hasPublishedDetails",
@@ -48,17 +50,17 @@ export async function readDataStatus(
       if (decisions) decisions.complete = false;
     }
     const history = await client.query<AttemptRow>(
-      `${attempts} ORDER BY started_at DESC, id DESC LIMIT 20 OFFSET $1`,
+      `${scopedAttempts} ORDER BY started_at DESC, id DESC LIMIT 20 OFFSET $1`,
       [(page - 1) * 20],
     );
     const totals = await client.query<{
       total: number;
       trackingStartedAt: Date | null;
     }>(
-      'SELECT count(*)::int AS total, min(started_at) AS "trackingStartedAt" FROM import_attempts',
+      `SELECT count(*)::int AS total, min("startedAt") AS "trackingStartedAt" FROM (${scopedAttempts}) selected`,
     );
     const latest = await client.query<AttemptRow>(
-      `SELECT DISTINCT ON (job) * FROM (${attempts}) a ORDER BY job, "startedAt" DESC, id DESC`,
+      `SELECT DISTINCT ON (job) * FROM (${scopedAttempts}) a ORDER BY job, "startedAt" DESC, id DESC`,
     );
     // Resolve titles only after paging/latest selection. Enriching the entire
     // attempt table before DISTINCT ON repeatedly scans versioned source data.
@@ -159,7 +161,7 @@ async function readCoverage(client: PoolClient): Promise<PublishedCoverage[]> {
   const votes = await client.query(`SELECT r.*,
     (SELECT count(*)::int FROM vote_events v WHERE v.run_id = r.id) AS actual,
     (SELECT count(*)::int FROM vote_choices c WHERE c.run_id = r.id) AS choices
-    FROM vote_import_runs r WHERE session = '2025/26' AND completed_at IS NOT NULL
+    FROM vote_import_runs r WHERE session = '${readSession()}' AND completed_at IS NOT NULL
     ORDER BY completed_at DESC, id DESC LIMIT 1`);
   if (votes.rows[0]) {
     const r = votes.rows[0];
@@ -182,7 +184,7 @@ async function readCoverage(client: PoolClient): Promise<PublishedCoverage[]> {
   }
   const catalog = await client.query(`SELECT r.*,
     (SELECT count(*)::int FROM report_catalog_entries c WHERE c.run_id = r.id) AS actual
-    FROM report_catalog_runs r WHERE session = '2025/26' AND completed_at IS NOT NULL
+    FROM report_catalog_runs r WHERE session = '${readSession()}' AND completed_at IS NOT NULL
     ORDER BY completed_at DESC, id DESC LIMIT 1`);
   if (catalog.rows[0]) {
     const r = catalog.rows[0];

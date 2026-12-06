@@ -99,3 +99,26 @@ Cadence remains a separate acceptance decision: ten historical reports per daily
 The operator requires **2026/27 support** for release. This repair deliberately retains the existing 2025/26 scope. The next vertical slice must make source selection, scheduling, correction history, API/UI coverage and monitoring session-aware, preserve historical 2025/26 access, and reconcile the new session against primary sources. Do not merely replace hard-coded session strings or silently relabel historical data. Cloudflare review is postponed; other release gates remain open.
 
 Validation for the repair: all eight scheduler tests passed against a disposable PostgreSQL 18 database with no skips; worker TypeScript checking and diff whitespace checks passed. The new mixed-case regression failed against the original query and passed with the repair. Full application/browser suites are left to CI; no UI behavior changes. Production acceptance remains pending the approved rollout.
+
+## Two-session support — December 6, 2026
+
+The next slice adds an explicit allowlist: **2025/26 and 2026/27**. Source identifiers remain unmodified (`HD01` and `HE01` respectively). Document payloads must agree with their identifier's session. Archive rows and catalog entries/next-page links must agree with the selected session; unsupported sessions fail before ingestion/read queries. Versioning, bounds, provenance, 349 choice rows per event and atomic publication remain unchanged. No migration or existing-history rewrite is needed.
+
+Manual worker jobs read `RIKSDAG_SESSION`, defaulting to 2025/26 for compatibility. For example, after an approved rollout:
+
+```sh
+# Explicit new-source imports: approval required; do not run as a smoke test.
+dc run --rm -e RIKSDAG_SESSION=2026/27 worker dist/sync-votes.js
+dc run --rm -e RIKSDAG_SESSION=2026/27 worker dist/sync-report-catalog.js
+dc run --rm -e RIKSDAG_SESSION=2026/27 worker dist/sync-catalog-decisions.js 1
+```
+
+A single-report command derives its session from the supplied supported document ID and validates the response against it. Catalog/backfill/correction selections stay in the scoped session. `IMPORT_SESSIONS=2025/26,2026/27` opts the scheduler into both sessions, sequentially under the existing importer lock. The roster remains global, and persisted due times are selected independently for each session. Batch limits apply per session. Default remains 2025/26 until the protected deployment configuration explicitly enables the new selection. `--check` reports the enabled sessions without imports. Do not start two competing schedulers or infer new-session health from a successful historical pass.
+
+Read endpoints accept `?session=2026%2F27` on overview, votes/import status, member vote history, decision lists and Datastatus. Coverage, source gaps, history, totals and latest jobs are session scoped; roster attempts are shared. Missing new-session snapshots remain absent/empty, never filled with historical data. Unqualified URLs keep 2025/26 compatibility. A source-ID detail URL resolves its own report/vote session. UI selectors explicitly label the current 2026/27 option, preserve selection in navigation/pagination and canonical URLs, and reset page/filter offsets when switching.
+
+Monitoring is separately configured with `MONITOR_SESSION=2026/27`, which requests that session's Datastatus and defaults to a separate state file. Run an independently named monitor instance for each enabled session with distinct persistent state; never point both at the same state file. Historical success must not satisfy current-session checks. This slice adds configuration and fixture checks, not live alert-delivery acceptance or automatic provisioning of a second daemon.
+
+Approved rollout acceptance: preserve the host Compose customization; back up and verify restore; build the exact reviewed images; update API/web before enabling new-session workers; explicitly approve the bounded archive/catalog/one-report imports; reconcile counts/provenance against the source response observed at import time; verify 2025/26 remains unchanged, current-session empty/partial states remain truthful, and UI links retain selection. Only then enable the two-session scheduler/monitor instances and observe independent check histories. Roll back images/configuration if necessary while retaining versioned data; never relabel or delete historical records. Production import, new-session activation, and final release acceptance remain NOT RUN by this implementation.
+
+Local implementation acceptance: workspace production build, worker/API/E2E TypeScript checks and diff checks PASS; all 63 backend tests (3 DB mapping, 49 worker, 11 API) passed on isolated PostgreSQL 18 with no skips, including monitor receiver sockets. Eight Angular unit tests and all 64 desktop/mobile browser cases passed. Mobile session selection was visually inspected. Full current-session source parsing reconciled the methodology counts without database writes. CI and live rollout acceptance remain separately recorded in the PR; no production data, services or configuration changed.

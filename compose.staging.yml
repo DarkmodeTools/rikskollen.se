@@ -95,6 +95,7 @@ services:
     environment:
       <<: *database
       RIKSDAG_API_URL: https://data.riksdagen.se
+      RIKSDAG_SESSION: ${RIKSDAG_SESSION:-2025/26}
     depends_on:
       db:
         condition: service_healthy
@@ -113,6 +114,8 @@ services:
     environment:
       <<: *database
       RIKSDAG_API_URL: https://data.riksdagen.se
+      RIKSDAG_SESSION: ${RIKSDAG_SESSION:-2025/26}
+      IMPORT_SESSIONS: ${IMPORT_SESSIONS:-2025/26}
       IMPORT_BATCH_LIMIT: ${IMPORT_BATCH_LIMIT:-10}
     depends_on:
       db:
@@ -130,6 +133,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 30s
     environment:
+      MONITOR_SESSION: ${MONITOR_SESSION:-2025/26}
       MONITOR_BASE_URL: ${MONITOR_BASE_URL:-http://web:4000}
       MONITOR_WEBHOOK_URL: ${MONITOR_WEBHOOK_URL:-}
       MONITOR_TICK_SECONDS: ${MONITOR_TICK_SECONDS:-300}

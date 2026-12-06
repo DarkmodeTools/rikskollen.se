@@ -1,36 +1,38 @@
+import { readSession } from './session';
 import type { createDatabaseClient } from '@rikskollen/db';
 import type { Overview } from '@rikskollen/shared-types';
 type Pool = ReturnType<typeof createDatabaseClient>['pgPool'];
 
 // Select completed versions in the named session before joining points. Never
 // enrich the complete history one row at a time or fetch sources on a read.
+
+
+export async function readOverview(pool: Pool): Promise<Overview> {
 const scoped = `WITH latest AS MATERIALIZED (
   SELECT DISTINCT ON (upper(d.document_id)) r.id, d.document_id, d.designation,
     d.title, d.decision_date,
     (d.decision_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AND pg_input_is_valid(d.decision_date, 'date')) AS dated, r.source_url, r.completed_at, r.expected_points
   FROM decision_import_runs r JOIN decision_documents d ON d.run_id = r.id
-  WHERE r.completed_at IS NOT NULL AND d.session = '2025/26'
+  WHERE r.completed_at IS NOT NULL AND d.session = '${readSession()}'
   ORDER BY upper(d.document_id), r.completed_at DESC, r.id DESC
 ), scoped AS MATERIALIZED (
   SELECT l.* FROM latest l JOIN report_catalog_entries c
   ON upper(c.document_id) = upper(l.document_id) WHERE c.run_id = $1
 )`;
-
-export async function readOverview(pool: Pool): Promise<Overview> {
   const client = await pool.connect();
   try {
     await client.query(
       'BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY',
     );
     const result: Overview = {
-      session: '2025/26',
+      session: readSession(),
       generatedAt: '',
       votes: null,
       decisions: null,
     };
     const votes =
       await client.query(`SELECT id, source_url, completed_at, event_count, expected_files
-      FROM vote_import_runs WHERE session = '2025/26' AND completed_at IS NOT NULL
+      FROM vote_import_runs WHERE session = '${readSession()}' AND completed_at IS NOT NULL
       ORDER BY completed_at DESC, id DESC LIMIT 1`);
     if (votes.rows[0]) {
       const v = votes.rows[0];
@@ -53,7 +55,7 @@ export async function readOverview(pool: Pool): Promise<Overview> {
     }
     const catalogs =
       await client.query(`SELECT id, source_url, completed_at, expected_count
-      FROM report_catalog_runs WHERE session = '2025/26' AND completed_at IS NOT NULL
+      FROM report_catalog_runs WHERE session = '${readSession()}' AND completed_at IS NOT NULL
       ORDER BY completed_at DESC, id DESC LIMIT 1`);
     if (catalogs.rows[0]) {
       const c = catalogs.rows[0];
@@ -97,7 +99,7 @@ export async function readOverview(pool: Pool): Promise<Overview> {
       const gaps = await client.query(
         `WITH latest AS (
         SELECT DISTINCT ON (document_id) document_id, availability FROM decision_source_checks
-        WHERE session = '2025/26' ORDER BY document_id, checked_at DESC, id DESC)
+        WHERE session = '${readSession()}' ORDER BY document_id, checked_at DESC, id DESC)
         SELECT count(*)::int AS count FROM latest l JOIN report_catalog_entries c
         ON upper(c.document_id) = l.document_id
         WHERE c.run_id = $1 AND l.availability = 'unavailable'`,

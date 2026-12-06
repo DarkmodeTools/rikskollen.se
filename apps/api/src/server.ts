@@ -1,3 +1,5 @@
+import { parseSession } from '@rikskollen/shared-types';
+import { sessionScope } from './session';
 import { privateLogHooks, privateLogSerializers } from './logging';
 import Fastify from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
@@ -35,6 +37,14 @@ export const app = Fastify({
 // ✨ Tell Fastify how to deal with Zod:
 app.setValidatorCompiler(validatorCompiler);
 app.setSerializerCompiler(serializerCompiler);
+
+// Validate before any database read; propagation is isolated per request.
+app.addHook('onRequest', (request, reply, done) => {
+  let session;
+  try { session = parseSession((request.query as {session?: string})?.session); }
+  catch { reply.code(400).send({error:'Unsupported parliamentary session'}); return; }
+  sessionScope.run(session, done);
+});
 
 // Routes
 app.get(
@@ -114,7 +124,7 @@ app.get('/api/votes/:voteId', async (request, reply) => {
   if (!params.success)
     return reply.code(400).send({ error: 'Invalid vote ID' });
   return (
-    (await getVote(params.data.voteId.toLowerCase())) ??
+    (await getVote(params.data.voteId.toLowerCase(), (request.query as {session?:string}).session)) ??
     reply.code(404).send({ error: 'Vote not found' })
   );
 });
@@ -133,7 +143,7 @@ app.get('/api/decisions', async (request, reply) => {
   return listDecisions(query.data.page, query.data.limit);
 });
 app.get('/api/decisions/:documentId', async (request, reply) => {
-  const params = z.object({ documentId: z.string().regex(/^HD01[A-Za-zÅÄÖåäö]{1,4}\d{1,3}$/i) }).safeParse(request.params);
+  const params = z.object({ documentId: z.string().regex(/^H[DE]01[A-Za-zÅÄÖåäö]{1,4}\d{1,3}$/i) }).safeParse(request.params);
   if (!params.success) return reply.code(400).send({ error: 'Invalid document ID' });
   return (await getDecisionTrail(params.data.documentId)) ?? reply.code(404).send({ error: 'Decision trail not imported' });
 });

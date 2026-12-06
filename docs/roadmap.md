@@ -207,3 +207,7 @@ The [Plausible/Umami evaluation and proposed collection contract](visitor-analyt
 ## December 6 readiness follow-up
 
 The operator now requires **2026/27** before release, superseding the earlier v1.0 restriction to 2025/26 only. Preserve the existing historical session. First repair the confirmed case-sensitive correction-history lookup and verify rotation after an approved deployment; then implement 2026/27 as a bounded session-aware vertical slice with source reconciliation, scheduler/correction isolation and truthful UI coverage. Broader historical expansion remains deferred. See [correction repair and rollout acceptance](scheduled-imports.md#correction-rotation-repair--december-6-2026). Cloudflare investigation is postponed, not silently accepted. Recovery/alerts and the remaining public-release gates still require evidence.
+
+## 2026/27 implementation boundary
+
+The session-aware slice implements source selection, independent scheduling/check history, scoped read APIs, explicit UI selection and per-session monitor configuration for 2025/26 and 2026/27. Historical links retain their default selection. Review/merge, bounded current-session production bootstrap, two-session scheduler/monitor activation and live acceptance are separate approved rollout steps. Source-only parser reconciliation is recorded in methodology; it does not certify deployment or close recovery/analytics/Cloudflare gates.

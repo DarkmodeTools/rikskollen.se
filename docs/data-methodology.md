@@ -144,3 +144,13 @@ Publication timestamps identify completed snapshots, not source modification or 
 ## Supplemental vote metadata — November 18 correction
 
 The vote archive has no title field. For the three inspected undated events, exact `/votering/{id}/json` responses supply titles and dates in `votering.dokument`; these are not missing upstream. [Investigation, source links, validation and rollout contract](import-navigation-triage.md) document the bounded enrichment. Original archive dates remain unchanged. Display and ordering use archive date first, verified detail date second; member-history unknown-date counts use that same rule. The event/choice denominator and committee-report linkage remain unchanged. Prior worked examples describing three undated archive rows remain true of the archive, not of all available source endpoints.
+
+## 2026/27 extension — inspected December 6, 2026
+
+The same bounded methods now support explicit 2025/26 and 2026/27 selections. A session is a parliamentary riksmöte, not a government term; no government-membership or political assessment is inferred. The serving-member directory remains the latest roster, not a historical roster for a selected session. Member vote counts follow source person IDs and the selected archive; current profile availability does not establish historical eligibility.
+
+A read-only parse of the complete [2026/27 vote archive](https://data.riksdagen.se/dataset/votering/votering-202627.json.zip) reconciled **18 events and 6,282 choices** (18 × 349). The sorted [decided-report catalog](https://data.riksdagen.se/dokumentlista/?a=s&doktyp=bet&rm=2026/27&beslutad=1&utformat=json&sort=datum&sortorder=asc&p=1) reconciled **48 distinct reports across three pages**. The first report, [2026/27:NU8](https://data.riksdagen.se/dokumentstatus/HE01NU8.json), parsed with one proposal point. These are source observations at 2026-12-06T13:57:28Z, not production coverage or a permanent denominator. No production import was performed.
+
+Archive SHA-256: `d063680474f8b607396a24c2ed4fe741cf51b90086f8dda89ce9f2c8305e38e8`; ordered catalog-page hash: `c554ec03b92abfbbea66c1915320061239a7b4271e8aeee1d994264f4528b0d9`; NU8 response hash: `99aea64da9773547bfa8ded2b9e6e37c4f1959addd68f67460a47d520681ef8b`. Hashes are audit identifiers, not retained raw source bytes.
+
+Existing numerator/denominator/exclusion definitions apply independently per session. No cross-session total, political ranking or new absence/attendance metric is introduced. A new session without a complete snapshot is unavailable; it is not silently replaced by the historical session. Historical query defaults remain 2025/26 to preserve existing links; choose 2026/27 explicitly in the session selector or query.

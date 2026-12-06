@@ -1,5 +1,5 @@
 export interface Overview {
-  session: '2025/26';
+  session: '2025/26' | '2026/27';
   generatedAt: string;
   votes: null | {
     runId: string;
