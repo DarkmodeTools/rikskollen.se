@@ -30,18 +30,18 @@ export function bindPageMetadata(metadata: () => PageMetadata) {
     const heading = `${page.title} | Rikskollen`;
     const url = new URL(routeUrl(), siteOrigin);
     // Keep paginated lists crawlable; consolidate filtered member histories by profile.
-    const canonicalUrl = new URL(url.pathname, siteOrigin);
-    const isSearch = url.pathname === '/ledamoter' && !!url.searchParams.get('q')?.trim();
+    const canonicalUrl = new URL(url.pathname.replace(/\/$/,'') || '/', siteOrigin);
+    const routePath = url.pathname.replace(/^\/(?:2025-26|2026-27)/,'') || '/';
+    const isSearch = routePath === '/ledamoter' && !!url.searchParams.get('q')?.trim();
     const pageNumber = Number(url.searchParams.get('page'));
     if (
       !isSearch &&
-      ['/ledamoter', '/voteringar', '/arenden'].includes(url.pathname) &&
+      ['/ledamoter', '/voteringar', '/arenden'].includes(routePath) &&
       Number.isInteger(pageNumber) &&
       pageNumber > 1
     ) {
       canonicalUrl.searchParams.set('page', String(pageNumber));
     }
-    if (url.searchParams.get('session') === '2026/27') canonicalUrl.searchParams.set('session','2026/27');
     const canonical = canonicalUrl.href;
     title.setTitle(heading);
     meta.updateTag({ name: 'description', content: page.description });

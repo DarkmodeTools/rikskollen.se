@@ -1,3 +1,4 @@
+import {sessionNavigation} from './session-routing';
 import { bindPageMetadata } from './page-metadata';
 import { DatePipe } from '@angular/common';
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
@@ -42,7 +43,7 @@ import { MemberService, type ImportStatus, type MemberList } from './member.serv
     } @else {
       <aside class="notice" role="alert">Importstatus kunde inte hämtas.</aside>
     }
-    <form action="/ledamoter" method="get" class="search">
+    <form [attr.action]="paths.url('/ledamoter')" method="get" class="search">
       <label for="q">Sök namn, parti eller valkrets</label>
       <div>
         <input id="q" name="q" [value]="params().q" placeholder="Till exempel Stockholm" /><button
@@ -59,7 +60,7 @@ import { MemberService, type ImportStatus, type MemberList } from './member.serv
       <ul class="members member-directory">
         @for (member of result.items; track member.personId) {
           <li>
-            <a [routerLink]="['/ledamot', member.personId]" [queryParams]="sessionLinks()"
+            <a [routerLink]="paths.to('/ledamot', member.personId)"
               ><strong>{{ member.givenName }} {{ member.lastName }}</strong
               ><span>{{ member.partyCode }} · {{ member.constituency }}</span
               ><small>{{ member.status }}</small
@@ -72,7 +73,7 @@ import { MemberService, type ImportStatus, type MemberList } from './member.serv
       </ul>
       <nav class="pagination" aria-label="Sidindelning">
         @if (result.page > 1) {
-          <a [routerLink]="['/ledamoter']" queryParamsHandling="merge" [queryParams]="{ q: params().q, page: result.page - 1 }"
+          <a [routerLink]="paths.to('/ledamoter')" queryParamsHandling="merge" [queryParams]="{ q: params().q, page: result.page - 1 }"
             >← Föregående</a
           >
         }
@@ -80,7 +81,7 @@ import { MemberService, type ImportStatus, type MemberList } from './member.serv
           >Sida {{ result.page }} av {{ Math.max(1, Math.ceil(result.total / result.limit)) }}</span
         >
         @if (result.page * result.limit < result.total) {
-          <a [routerLink]="['/ledamoter']" queryParamsHandling="merge" [queryParams]="{ q: params().q, page: result.page + 1 }"
+          <a [routerLink]="paths.to('/ledamoter')" queryParamsHandling="merge" [queryParams]="{ q: params().q, page: result.page + 1 }"
             >Nästa →</a
           >
         }
@@ -93,7 +94,7 @@ import { MemberService, type ImportStatus, type MemberList } from './member.serv
   `,
 })
 export class MemberListComponent {
-  readonly sessionLinks = () => this.service.sessionParams();
+ readonly paths=sessionNavigation();
   constructor() {
     bindPageMetadata(() => ({
       title: 'Ledamöter',

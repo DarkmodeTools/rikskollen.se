@@ -1,3 +1,4 @@
+import {sessionNavigation} from './session-routing';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { bindPageMetadata } from './page-metadata';
@@ -10,6 +11,7 @@ import { bindPageMetadata } from './page-metadata';
   styleUrl: './about.css',
 })
 export class AboutComponent {
+ readonly paths=sessionNavigation();
   constructor() {
     bindPageMetadata(() => ({
       title: 'Om Rikskollen',

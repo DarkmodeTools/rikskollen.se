@@ -1,7 +1,8 @@
 // Explicitly supported source selections, not inferred government terms.
-export const SUPPORTED_SESSIONS = ['2025/26', '2026/27'] as const;
+export const SUPPORTED_SESSIONS = ['2026/27', '2025/26'] as const;
+export const CURRENT_SESSION = '2026/27' as const;
 export type Session = (typeof SUPPORTED_SESSIONS)[number];
-// Preserve unqualified historical links/API clients. Current-session views use an explicit query.
+// Preserve the existing read API default. The website supplies its route-selected session explicitly.
 export const DEFAULT_SESSION: Session = '2025/26';
 export function parseSession(value: unknown = DEFAULT_SESSION): Session {
   if (!SUPPORTED_SESSIONS.includes(value as Session))

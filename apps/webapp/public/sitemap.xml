@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://rikskollen.se/</loc></url>
-  <url><loc>https://rikskollen.se/ledamoter</loc></url>
-  <url><loc>https://rikskollen.se/voteringar</loc></url>
-  <url><loc>https://rikskollen.se/arenden</loc></url>
-  <url><loc>https://rikskollen.se/datastatus</loc></url>
-  <url><loc>https://rikskollen.se/om</loc></url>
+  <url><loc>https://rikskollen.se/2026-27</loc></url>
+  <url><loc>https://rikskollen.se/2026-27/ledamoter</loc></url>
+  <url><loc>https://rikskollen.se/2026-27/voteringar</loc></url>
+  <url><loc>https://rikskollen.se/2026-27/arenden</loc></url>
+  <url><loc>https://rikskollen.se/2026-27/datastatus</loc></url>
+  <url><loc>https://rikskollen.se/2026-27/om</loc></url>
+  <url><loc>https://rikskollen.se/2025-26</loc></url>
+  <url><loc>https://rikskollen.se/2025-26/ledamoter</loc></url>
+  <url><loc>https://rikskollen.se/2025-26/voteringar</loc></url>
+  <url><loc>https://rikskollen.se/2025-26/arenden</loc></url>
+  <url><loc>https://rikskollen.se/2025-26/datastatus</loc></url>
+  <url><loc>https://rikskollen.se/2025-26/om</loc></url>
 </urlset>

@@ -1,3 +1,4 @@
+import {legacySessionRedirect,sessionForSlug} from './app/session-url';
 import {
   AngularNodeAppEngine,
   createNodeRequestHandler,
@@ -49,6 +50,15 @@ app.use('/api', async (req, res) => {
   } catch {
     res.status(502).json({ error: 'API unavailable' });
   }
+});
+
+app.use((req,res,next)=>{
+ if(!['GET','HEAD'].includes(req.method))return next();
+ const first=req.path.split('/')[1];
+ if(/^\d{4}-\d{2}$/.test(first) && !sessionForSlug(first)){res.status(404).send('Riksmötet stöds inte.');return;}
+ try {const target=legacySessionRedirect(req.originalUrl);if(target){res.redirect(302,target);return;}}
+ catch {res.status(400).send('Riksmötet stöds inte.');return;}
+ next();
 });
 
 /**

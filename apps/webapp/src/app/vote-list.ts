@@ -1,3 +1,4 @@
+import {sessionNavigation} from './session-routing';
 import { SessionPickerComponent, selectedSession } from './session-picker';
 import { bindPageMetadata } from './page-metadata';
 import { voteLabel } from './vote-label';
@@ -5,7 +6,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map, switchMap } from 'rxjs';
+import { combineLatest, map, switchMap } from 'rxjs';
 import { requestState, type RequestState } from './request-state';
 import { MemberService, type VoteStatus, type VoteList } from './member.service';
 
@@ -50,7 +51,7 @@ import { MemberService, type VoteStatus, type VoteList } from './member.service'
       <ul class="members document-list">
         @for (vote of votes.items; track vote.voteId) {
           <li>
-            <a [routerLink]="['/votering', vote.voteId]" [queryParams]="sessionLinks()"
+            <a [routerLink]="paths.to('/votering', vote.voteId)"
               ><div class="list-main">
                 <strong>{{ voteLabel(vote) }}</strong>
                 @if (vote.context?.pointHeading && vote.context?.reportTitle) {
@@ -74,11 +75,11 @@ import { MemberService, type VoteStatus, type VoteList } from './member.service'
       </ul>
       <nav class="pagination" aria-label="Sidindelning">
         @if (votes.page > 1) {
-          <a routerLink="/voteringar" [queryParams]="{ session: session() === '2025/26' ? null : session(), page: votes.page - 1 }">← Föregående</a>
+          <a [routerLink]="paths.to('/voteringar')" [queryParams]="{ page: votes.page - 1 }">← Föregående</a>
         }
         <span>Sida {{ votes.page }} av {{ pages(votes.total, votes.limit) }}</span>
         @if (votes.page * votes.limit < votes.total) {
-          <a routerLink="/voteringar" [queryParams]="{ session: session() === '2025/26' ? null : session(), page: votes.page + 1 }">Nästa →</a>
+          <a [routerLink]="paths.to('/voteringar')" [queryParams]="{ page: votes.page + 1 }">Nästa →</a>
         }
       </nav>
     } @else if (pageState.status === 'loading') {
@@ -89,8 +90,8 @@ import { MemberService, type VoteStatus, type VoteList } from './member.service'
   `,
 })
 export class VoteListComponent {
+ readonly paths=sessionNavigation();
   readonly session = selectedSession(inject(ActivatedRoute));
-  readonly sessionLinks = () => this.session() === '2025/26' ? {} : {session:this.session()};
   constructor() {
     bindPageMetadata(() => ({
       title: 'Registrerade voteringar',
@@ -103,12 +104,12 @@ export class VoteListComponent {
   protected readonly voteLabel = voteLabel;
   private route = inject(ActivatedRoute);
   private service = inject(MemberService);
-  status = toSignal(this.route.queryParamMap.pipe(switchMap(() => requestState(this.service.voteStatus()))), {
+  status = toSignal(combineLatest([this.route.queryParamMap,this.route.paramMap]).pipe(switchMap(() => requestState(this.service.voteStatus()))), {
     initialValue: { status: 'loading' } as RequestState<VoteStatus | null>,
   });
   result = toSignal(
-    this.route.queryParamMap.pipe(
-      map((params) => Math.max(1, Number(params.get('page')) || 1)),
+    combineLatest([this.route.queryParamMap,this.route.paramMap]).pipe(
+      map(([params]) => Math.max(1, Number(params.get('page')) || 1)),
       switchMap((page) => requestState(this.service.votes(page))),
     ),
     { initialValue: { status: 'loading' } as RequestState<VoteList> },

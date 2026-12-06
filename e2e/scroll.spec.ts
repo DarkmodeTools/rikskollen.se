@@ -2,13 +2,13 @@ import { test, expect } from './fixtures';
 import { member } from './data';
 
 test('new links and pagination start at top; Back and Forward restore each history entry', async ({ page, app }) => {
-  await page.goto('/ledamoter');
+  await page.goto('/2025-26/ledamoter');
   await expect(page.getByText('31 personer', { exact: true })).toBeVisible();
-  const link = page.locator(`a[href="/ledamot/${member.personId}"]`);
+  const link = page.locator(`a[href="/2025-26/ledamot/${member.personId}"]`);
   await link.scrollIntoViewIfNeeded();
   const listY = await page.evaluate(() => scrollY);
   await link.click();
-  await expect(page).toHaveURL(`/ledamot/${member.personId}`);
+  await expect(page).toHaveURL(`/2025-26/ledamot/${member.personId}`);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await page.evaluate(() => scrollTo(0, 500));
   const detailY = await page.evaluate(() => scrollY);
@@ -21,7 +21,7 @@ test('new links and pagination start at top; Back and Forward restore each histo
   await expect(page.getByText('31 personer', { exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(listY, 0);
   await page.goForward();
-  await expect(page).toHaveURL(`/ledamot/${member.personId}`);
+  await expect(page).toHaveURL(`/2025-26/ledamot/${member.personId}`);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(detailY, 0);
   await page.goBack();
   const next = page.getByRole('navigation', { name: 'Sidindelning' }).getByRole('link', { name: 'Nästa' });

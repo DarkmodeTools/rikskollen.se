@@ -1,3 +1,4 @@
+import {sessionNavigation} from './session-routing';
 import { SessionPickerComponent, selectedSession } from './session-picker';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
@@ -18,12 +19,12 @@ import { requestState, type RequestState } from './request-state';
   styleUrl: './home.css',
 })
 export class HomeComponent {
+ readonly paths=sessionNavigation();
   readonly session = selectedSession(inject(ActivatedRoute));
-  readonly sessionLinks = () => this.session() === '2025/26' ? {} : {session:this.session()};
   private readonly service = inject(MemberService);
   private readonly reload = signal(0);
   readonly result = toSignal(
-    combineLatest([toObservable(this.reload), inject(ActivatedRoute).queryParamMap]).pipe(switchMap(() => requestState(this.service.overview()))),
+    combineLatest([toObservable(this.reload), inject(ActivatedRoute).queryParamMap, inject(ActivatedRoute).paramMap]).pipe(switchMap(() => requestState(this.service.overview()))),
     {
       initialValue: { status: 'loading' } as RequestState<Overview>,
     },

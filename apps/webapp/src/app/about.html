@@ -9,13 +9,13 @@
 <div class="about-layout">
   <nav class="about-contents" aria-label="På denna sida">
     <p class="eyebrow">På denna sida</p>
-    <a routerLink="/om" fragment="oberoende">Vem står bakom?</a>
-    <a routerLink="/om" fragment="kallor">Källor och omfattning</a>
-    <a routerLink="/om" fragment="metod">Så räknar vi</a>
-    <a routerLink="/om" fragment="datakvalitet">Aktualitet och luckor</a>
-    <a routerLink="/om" fragment="integritet">Integritet och besöksstatistik</a>
-    <a routerLink="/om" fragment="utveckling">Utveckling och källkod</a>
-    <a routerLink="/om" fragment="kontakt">Frågor och rättelser</a>
+    <a [routerLink]="paths.to('/om')" fragment="oberoende">Vem står bakom?</a>
+    <a [routerLink]="paths.to('/om')" fragment="kallor">Källor och omfattning</a>
+    <a [routerLink]="paths.to('/om')" fragment="metod">Så räknar vi</a>
+    <a [routerLink]="paths.to('/om')" fragment="datakvalitet">Aktualitet och luckor</a>
+    <a [routerLink]="paths.to('/om')" fragment="integritet">Integritet och besöksstatistik</a>
+    <a [routerLink]="paths.to('/om')" fragment="utveckling">Utveckling och källkod</a>
+    <a [routerLink]="paths.to('/om')" fragment="kontakt">Frågor och rättelser</a>
   </nav>
   <article class="about-copy" aria-label="Om tjänsten">
     <section id="oberoende" tabindex="-1" aria-labelledby="independence-title">
@@ -114,7 +114,7 @@
       <p>
         Saknade uppgifter är okända, inte noll. Vissa betänkanden saknar strukturerade
         förslagspunkter i källan. Täckning, källuckor och senaste kontroller finns på
-        <a routerLink="/datastatus">Datastatus</a>.
+        <a [routerLink]="paths.to('/datastatus')">Datastatus</a>.
       </p>
     </section>
     <section id="integritet" tabindex="-1" aria-labelledby="privacy-title">
@@ -146,7 +146,7 @@
       <p>
         Ledamöternas namn, uppdrag och röstposter är offentliga personuppgifter från riksdagen. Det
         är något annat än uppgifter om dig som besökare. Frågor om uppgifterna kan ställas via
-        <a routerLink="/om" fragment="kontakt">kontaktvägen nedan</a>. Publicera inte känsliga
+        <a [routerLink]="paths.to('/om')" fragment="kontakt">kontaktvägen nedan</a>. Publicera inte känsliga
         personuppgifter i ett öppet ärende.
       </p>
       <h3 id="besoksstatistik">Besöksstatistik</h3>

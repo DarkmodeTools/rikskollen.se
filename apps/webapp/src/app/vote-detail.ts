@@ -1,3 +1,4 @@
+import {sessionNavigation} from './session-routing';
 import { bindPageMetadata } from './page-metadata';
 import { VoteChoiceChartComponent } from './vote-choice-chart';
 import { voteLabel } from './vote-label';
@@ -14,7 +15,7 @@ import { MemberService, type VoteDetail } from './member.service';
   selector: 'app-vote-detail',
   imports: [DatePipe, RouterLink, VoteChoiceChartComponent],
   template: `
-    <a routerLink="/voteringar" queryParamsHandling="merge" class="back">← Alla voteringar</a>
+    <a [routerLink]="paths.to('/voteringar')" queryParamsHandling="merge" class="back">← Alla voteringar</a>
     @let pageState = detail();
     @if (pageState.status === 'ready') {
       @let vote = pageState.data;
@@ -38,7 +39,7 @@ import { MemberService, type VoteDetail } from './member.service';
         avser endast denna votering.
         @if (vote.event.documentId) {
           @if (vote.decisionTrailAvailable) {
-            <a [routerLink]="['/arende', vote.event.documentId]" queryParamsHandling="merge">Ärende och beslutspunkter →</a>
+            <a [routerLink]="paths.to('/arende', vote.event.documentId)" queryParamsHandling="merge">Ärende och beslutspunkter →</a>
           }
           <a
             [href]="'https://data.riksdagen.se/dokument/' + vote.event.documentId"
@@ -86,7 +87,7 @@ import { MemberService, type VoteDetail } from './member.service';
             <li>
               <span class="choice-name">
                 @if (choice.memberProfileAvailable) {
-                  <a [routerLink]="['/ledamot', choice.personId]" queryParamsHandling="merge">{{ choice.sourceName }}</a>
+                  <a [routerLink]="paths.to('/ledamot', choice.personId)" queryParamsHandling="merge">{{ choice.sourceName }}</a>
                 } @else {
                   {{ choice.sourceName }}
                 }
@@ -111,6 +112,7 @@ import { MemberService, type VoteDetail } from './member.service';
   `,
 })
 export class VoteDetailComponent {
+ readonly paths=sessionNavigation();
   constructor() {
     bindPageMetadata(() =>
       (() => {
