@@ -130,3 +130,8 @@ Next: capture official archives for both sessions and inspect raw filename bytes
   }
 ]
 ```
+
+
+### Corrected parser acceptance — 2026-12-06
+
+Runs [47665756705](https://github.com/DarkmodeTools/rikskollen.se/actions/runs/47665756705) and [47665752749](https://github.com/DarkmodeTools/rikskollen.se/actions/runs/47665752749), commit bc83e0c, both passed with matching original archive hashes. 2025/26: 798 events, 278502 choices, 49 corrected non-ASCII identifiers. 2026/27: 18 events, 6282 choices, 2 corrected identifiers. Reported vote b3b9ce2c-aa2a-4c52-847c-362db4c7a6c8 parses as HE01UFöU1. Verify and Frontend E2E passed; staging was still running at observation. This is read-only parser acceptance, not production database or title-join acceptance. Before rollout, verify staging, back up database, coordinate scheduler, deploy approved revision, force fresh vote snapshots for both sessions, reconcile counts and metadata joins, verify original public URL/title and correction rotation. Preserve prior snapshots and record rollback procedure before production changes.
