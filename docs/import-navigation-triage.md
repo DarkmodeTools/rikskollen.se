@@ -154,3 +154,23 @@ Rollback: stop overlapping imports, restore previous application revision and us
 ### Post-merge handoff
 
 PR #43 merged. Staging also passed at bc83e0c. Use the actual Compose worker commands and approval gates in [current handoff](handoff.md). Production acceptance remains pending.
+
+
+### Production acceptance — 2026-12-06
+
+PR #43 was deployed from main commit `0069cabd0d11bd5da860e53392d618390cbdeb38` after build-and-test, Playwright and container-smoke checks passed. No migration was required. The host Compose bind override and saved copy were preserved. The repository HTTPS smoke script, health endpoints and live browser checks passed.
+
+A pre-rollout database bundle `backups/20261206T153433Z-pre-p0-encoding` was restored successfully in isolated PostgreSQL 18. Dump SHA-256: `f6409c0e0687a223de00b37f7ebec7183ff467c7027e2ea7b760a1a1a64caf75`. The backup script left its repository_commit field blank after Git's safe-directory check failed; the deployed pre-change image revisions were recorded separately in [the current handoff](handoff.md).
+
+Forced imports retained their previous completed snapshots and published:
+
+| Session | New snapshot | Events | Choices | Source hash |
+| --- | --- | ---: | ---: | --- |
+| 2025/26 | `d6d7d520-2689-4e52-a3ca-0db392458ab3` | 798 | 278,502 | `ff9a625f43cb6eb9c8b125dcb3b3d6f715429e9fe550c279314d14f9fe390d37` |
+| 2026/27 | `ab26ac5e-dbfe-4e99-b559-6316a98a8d1b` | 18 | 6,282 | `d063680474f8b607396a24c2ed4fe741cf51b90086f8dda89ce9f2c8305e38e8` |
+
+Read-only queries reconciled each latest completed snapshot with its archive hash, event count and stored choice count. Neither snapshot has a control-character document ID or the former U+0094 byte-decoding result. The corrected identifier counts are 49 and 2. The affected [2026/27 vote](https://rikskollen.se/2026-27/votering/b3b9ce2c-aa2a-4c52-847c-362db4c7a6c8) now uses `HE01UFöU1`, resolves its report title “Svenskt bidrag till Natos avskräckning och försvar under 2027” and proposal-point heading, and links to the official vote and document-status sources. The live detail page shows all 349 choices.
+
+The browser confirmed the current-session overview and vote detail, plus historical `/2025-26` navigation with 798 votes, 2,415 points, 469/474 report details and five known gaps. Public health and the repository HTTPS smoke script passed.
+
+The previous scheduler configuration was restored (`IMPORT_SESSIONS=2025/26,2026/27`, `IMPORT_BATCH_LIMIT=10`). Its initial pass reported no due jobs. The daily correction interval is 24 hours; latest checks finished on December 6 at 13:36:52 UTC (2025/26) and 14:15:00 UTC (2026/27). A live correction-rotation pass was therefore **not due or observed in this rollout window**. The scheduler's 15-minute tick should observe eligible work after the corresponding December 7 times. Keep #42 open until independent per-session outcomes are verified and normal close-out is complete.
