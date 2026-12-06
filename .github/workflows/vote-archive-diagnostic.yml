@@ -1,13 +1,13 @@
 name: Vote archive encoding diagnostic
 on:
-  push:
-    branches: [fix/import-encoding-and-metadata]
   pull_request:
     branches: [main]
     paths:
       - 'scripts/inspect-vote-archive.py'
       - 'apps/worker/src/validate-vote-archive.ts'
       - 'apps/worker/src/clients/vote-dataset.ts'
+      - 'apps/worker/package.json'
+      - 'pnpm-lock.yaml'
       - '.github/workflows/vote-archive-diagnostic.yml'
   workflow_dispatch:
 permissions:
