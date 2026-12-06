@@ -116,3 +116,7 @@ Use the [backup/restore runbook](backup-restore.md) before migrations. It provid
 ## Opt-in operational monitor (M4.4)
 
 The separate `monitoring` profile checks web health and import outcomes and persists failure/recovery notifications to a generic webhook. See [signals, thresholds, activation and acceptance](monitoring-alerts.md). A receiver URL is secret configuration; monitoring is disabled by default and real delivery must be verified separately.
+
+## P0 vote archive repair rollout
+
+PR #43 is merged but not confirmed deployed. Follow [current handoff](handoff.md) for approved deployment, both forced vote imports and live acceptance. Preserve host overrides and previous snapshots.
