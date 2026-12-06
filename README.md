@@ -137,3 +137,7 @@ M4.4 recovery work starts with [database backups and isolated restore verificati
 Rikskollen's original code is licensed under **AGPL-3.0-only**; see [LICENSE](LICENSE). Modified network versions must offer their corresponding source as required by that licence. Existing third-party notices and licences remain applicable. Parliamentary source data is governed separately by [Riksdag terms](https://www.riksdagen.se/sv/dokument-och-lagar/riksdagens-oppna-data/anvandarstod/anvandningsvillkor/).
 
 The public footer links to the source repository. Keep that link pointed at the corresponding deployed source when hosting a modified version. See [privacy evidence and proposed operations policy](docs/privacy-operations.md) and [import/navigation triage](docs/import-navigation-triage.md).
+
+## Current operational handoff
+
+See [current handoff](docs/handoff.md) for the P0 rollout and remaining acceptance gates.
