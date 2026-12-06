@@ -119,4 +119,6 @@ The separate `monitoring` profile checks web health and import outcomes and pers
 
 ## P0 vote archive repair rollout
 
-PR #43 is merged but not confirmed deployed. Follow [current handoff](handoff.md) for approved deployment, both forced vote imports and live acceptance. Preserve host overrides and previous snapshots.
+PR #43 was deployed from main commit `0069cabd0d11bd5da860e53392d618390cbdeb38` on December 6, 2026. Both vote sessions were forcibly re-imported into new completed snapshots; previous snapshots and the host Compose override were preserved. Archive counts and hashes, corrected identifiers, the affected report title/link, health, HTTPS smoke and browser navigation were verified. The pre-rollout backup restored successfully in isolation. No migration was needed.
+
+The daily correction-rotation pass was not due during rollout. Keep issue #42 open until the next scheduled per-session correction outcomes are verified. See the [current handoff](handoff.md) and [production acceptance record](import-navigation-triage.md#production-acceptance--2026-12-06).
