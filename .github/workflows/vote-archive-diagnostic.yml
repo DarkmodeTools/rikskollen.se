@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/inspect-vote-archive.py'
+      - 'apps/worker/src/validate-vote-archive.ts'
+      - 'apps/worker/src/clients/vote-dataset.ts'
       - '.github/workflows/vote-archive-diagnostic.yml'
   workflow_dispatch:
 permissions:
@@ -23,10 +25,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Resolve dependency lockfile
-        run: |
-          pnpm install --lockfile-only --no-frozen-lockfile
-          git diff -- pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @rikskollen/shared-types build
       - name: Download and inspect official archives
         shell: bash
         run: |
@@ -38,6 +38,7 @@ jobs:
             printf 'Source: %s\nRetrieved UTC: %s\n' "$url" "$(date -u +%FT%TZ)" | tee "evidence/${session}-source.txt"
             curl --fail --location --retry 3 --max-time 120 --max-filesize 33554432 --output "$archive" "$url"
             python scripts/inspect-vote-archive.py "$archive" | tee "evidence/${session}-encoding.jsonl"
+            RIKSDAG_SESSION="${session:0:4}/${session:4:2}" pnpm --filter @rikskollen/worker exec tsx src/validate-vote-archive.ts "$archive" | tee "evidence/${session}-parser.json"
           done
       - name: Publish evidence summary
         if: always()
