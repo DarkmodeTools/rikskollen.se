@@ -130,3 +130,7 @@ The operator requested 2026/27 first and preselected, followed by a route parame
 This supersedes the preceding website default/URL policy. Internal read API query selectors and their compatibility defaults remain unchanged; the website passes its path selection explicitly. Old `?session=2025/26` website URLs redirect to named routes with other filters and fragments retained. Unqualified historic vote-detail URLs stay on 2025/26; unqualified report IDs retain their HD01/HE01 source session. Other unqualified website pages open the latest selection. API and static-asset paths are unaffected. Unsupported named sessions return a 404 and unsupported legacy session query values a 400 on direct HTTP requests.
 
 Canonical/share URLs retain the named session and supported list pagination. Sitemap entries list both sessions, newest first. Search forms use session-scoped paths without JavaScript. This change needs normal reviewed web-image rollout and live redirect/navigation acceptance; it requires no migration, production import, scheduler change or data replay. Production was not changed during implementation.
+
+## P0 replay after PR #43
+
+The unchanged vote check also compares derived document identifiers. Manual replay publishes fresh snapshots; retain prior versions. Follow [current handoff](handoff.md) for both sessions and restore the previously approved scheduler configuration after verification.
